@@ -1,0 +1,26 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hub-app",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["hub/scripts/demo.mjs", "--port", "3100"],
+      "port": 3100,
+      "url": "http://127.0.0.1:3100"
+    },
+    {
+      "name": "hub-empty",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["hub/scripts/demo.mjs", "--empty", "--built", "--fresh", "--port", "3112"],
+      "port": 3112,
+      "url": "http://127.0.0.1:3112"
+    },
+    {
+      "name": "hub-demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["kit/hub/server.mjs", "demo", "--port", "8788"],
+      "port": 8788,
+      "url": "http://127.0.0.1:8788"
+    }
+  ]
+}
