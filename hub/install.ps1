@@ -40,6 +40,8 @@ if (-not (Test-Path .env)) {
   }
   Write-Host 'Criado hub\.env.'
 }
+# Password of MinIO (attachments), for a new hub and for one installed before MinIO was part of it.
+if (-not (Get-EnvValue 'MINIO_ROOT_PASSWORD')) { Set-EnvValue 'MINIO_ROOT_PASSWORD' (New-Secret) }
 
 if ($Domain) {
   Set-EnvValue 'AIGILE_DOMAIN' $Domain

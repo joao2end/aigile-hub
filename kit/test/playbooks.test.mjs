@@ -56,8 +56,8 @@ test('playbooks: one endpoint gives each role its own tools', async () => {
   const { ctx, dir } = hub();
   const toolNames = (kind, person) => serverFor(ctx, kind, person).tools.map((t) => t.name);
   const team = toolNames('all', aline);
-  assert.equal(team.length, 36);
-  assert.equal(new Set(team).size, 36);
+  assert.equal(team.length, 38);
+  assert.equal(new Set(team).size, 38);
   assert.ok(team.includes('status') && team.includes('intent_code') && team.includes('playbook'));
   assert.ok(!team.includes('my_panel'));
 
@@ -81,7 +81,7 @@ test('playbooks: one endpoint gives each role its own tools', async () => {
   try {
     assert.equal((await fetch(url, { method: 'POST', body: '{}' })).status, 401);
     assert.equal((await fetch(url, { headers: { Authorization: `Bearer ${teamToken}` } })).status, 405);
-    assert.equal((await post(teamToken, rpc('tools/list'))).result.tools.length, 36);
+    assert.equal((await post(teamToken, rpc('tools/list'))).result.tools.length, 38);
     assert.equal((await post(clientToken, rpc('tools/list'))).result.tools.length, 7);
     assert.match((await post(clientToken, rpc('tools/call', { name: 'my_panel', arguments: {} }))).result.content[0].text, /# Painel de Marta/);
     assert.equal((await post(clientToken, rpc('tools/call', { name: 'status', arguments: {} }))).error.code, -32602);

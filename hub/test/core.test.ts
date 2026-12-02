@@ -64,7 +64,7 @@ test('roles: a client reaches only the client channel, and nobody acts in someon
   const { hub, database } = await testHub();
   const clientTools = (await hub.toolsFor(MARTA)).map((x) => x.name);
   assert.deepEqual(clientTools.sort(), ['accept_delivery', 'answer', 'confirm_request', 'my_panel', 'new_request', 'reject_delivery', 'search_my_history']);
-  assert.equal((await hub.toolsFor(ALINE)).length, 36);
+  assert.equal((await hub.toolsFor(ALINE)).length, 38);
   const r = await hub.call(MARTA, 'test', 'create_intent', { title: 'x' });
   assert.equal(r.ok, false);
   const other = await hub.call(ALINE, 'test', 'checkin', { person: 'Bruno', did: 'a', next: 'b' });

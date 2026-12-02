@@ -123,7 +123,7 @@ test('mcp: each server answers initialize, tools/list and tools/call over stdio'
   const init = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } } };
   const ready = { jsonrpc: '2.0', method: 'notifications/initialized' };
 
-  const expected = { work: 12, memory: 11, rituals: 7, repo: 6, client: 7, stdio: 36 }; // work carries the playbook tool; stdio is the whole hub
+  const expected = { work: 14, memory: 11, rituals: 7, repo: 6, client: 7, stdio: 38 }; // work carries the playbook tool; stdio is the whole hub
   for (const [kind, count] of Object.entries(expected)) {
     const [hello, listed] = await call(kind, [init, ready, { jsonrpc: '2.0', id: 2, method: 'tools/list' }]);
     assert.equal(hello.result.protocolVersion, '2025-06-18');

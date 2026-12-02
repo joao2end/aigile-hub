@@ -25,7 +25,7 @@ export default defineEventHandler(async (event) => {
     now: store.now().toISOString(),
     queue: store.queue(),
     intents,
-    events: store.events().map(({ transcript, ...e }) => (typeof transcript === 'string' ? { ...e, transcript_chars: transcript.length } : e)),
+    events: store.events().map(({ transcript, key: _key, ...e }) => (typeof transcript === 'string' ? { ...e, transcript_chars: transcript.length } : e)),
     openQuestions: store.openQuestions(),
     harness: store.harness(),
     people: people.filter((p) => p.active).map((p) => ({ name: p.name, role: p.role, function: functionOf(p), github: p.githubLogin })),

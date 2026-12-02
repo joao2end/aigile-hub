@@ -3,6 +3,8 @@
 // shared state (the transcripts stay on the server until someone opens one) and acts through the
 // same tools as the assistant: record_meeting and close_action. The outputs of a transcript are
 // extracted in the chat, where the person confirms the list before anything is recorded.
+import type { FileRef } from '~/components/FileAttachments.vue';
+
 const { data: state, refresh } = await useHubState();
 const { me } = useMe();
 const { call, busy } = useCall();
@@ -22,8 +24,10 @@ interface MeetingView extends HubEvent {
   questions: (HubEvent & { answer?: HubEvent })[];
   actions: (HubEvent & { done?: HubEvent })[];
   intents: Intent[];
+  files: FileRef[];
 }
 
+const removedFiles = computed(() => new Set(events.value.filter((e) => e.type === 'file_removed').map((e) => e.file)));
 const meetings = computed<MeetingView[]>(() => events.value.filter((e) => e.type === 'meeting').map((m): MeetingView => {
   const of = (type: string) => events.value.filter((e) => e.type === type && e.meeting === m.meeting);
   return {
@@ -32,6 +36,7 @@ const meetings = computed<MeetingView[]>(() => events.value.filter((e) => e.type
     questions: of('question').map((q) => ({ ...q, answer: answers.value.get(q.id) })),
     actions: of('action').map((a) => ({ ...a, done: closed.value.get(a.id) })),
     intents: of('intent_created').map((e) => intentsById.value.get(e.intent)).filter((i): i is Intent => Boolean(i)),
+    files: of('file').filter((f) => !removedFiles.value.has(f.id)).map((f) => ({ id: f.id, name: f.name, mime: f.mime, size: f.size, by: f.by, at: f.at })),
   };
 }).sort((a, b) => String(b.held_on).localeCompare(String(a.held_on)) || b.at.localeCompare(a.at)));
 
@@ -124,7 +129,10 @@ async function save() {
                   <span aria-hidden="true">·</span><span>{{ (m.participants ?? []).join(', ') }}</span>
                 </p>
               </div>
-              <UBadge v-if="m.transcript_chars" label="Com transcrição" icon="i-lucide-file-text" size="sm" variant="soft" color="neutral" />
+              <div class="flex flex-wrap gap-1.5">
+                <UBadge v-if="m.files.length" :label="m.files.length === 1 ? '1 arquivo' : `${m.files.length} arquivos`" icon="i-lucide-paperclip" size="sm" variant="soft" color="neutral" />
+                <UBadge v-if="m.transcript_chars" label="Com transcrição" icon="i-lucide-file-text" size="sm" variant="soft" color="neutral" />
+              </div>
             </div>
 
             <p class="mt-3 max-w-3xl text-sm text-default">{{ m.summary }}</p>
@@ -183,6 +191,8 @@ async function save() {
                   </li>
                 </ul>
               </div>
+
+              <FileAttachments kind="meeting" :target-id="m.meeting" :files="m.files" bare title="Arquivos da reunião" @changed="refresh" />
 
               <p v-if="!outputCount(m)" class="text-sm text-muted">Só o resumo{{ m.transcript_chars ? ' e a transcrição entraram' : ' entrou' }} na memória. As decisões, dúvidas, pendências e intenções ainda não foram registradas.</p>
             </div>

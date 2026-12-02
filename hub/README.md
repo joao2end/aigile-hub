@@ -199,7 +199,7 @@ pelo MCP: o assistente consulta quando a pessoa pergunta.
 |---|---|---|
 | Assistente de IA | Todos | Chat com um modelo que usa as ferramentas do hub com o seu acesso. Consultas rodam na hora; o que grava espera você permitir. Conversas salvas |
 | Laço | Time | Cada intenção no laço Intenção → Construção → Evidência → Aceite, o que depende de você, bloqueios do último check-in, previsão |
-| Intenção | Time | O texto, a spec de interface (links do Figma e protótipos), o próximo passo (confirmar, puxar, enviar com evidência, aprovar, voltar), as versões com o que mudou, os registros e os vínculos do GitHub |
+| Intenção | Time | O texto, a spec de interface (links do Figma e protótipos), os arquivos anexados, o próximo passo (confirmar, puxar, enviar com evidência, aprovar, voltar), as versões com o que mudou, os registros e os vínculos do GitHub |
 | Histórico | Time | Registros do time com busca e filtro, e a auditoria, com filtro por canal e só recusas |
 | Ritos | Time | Check-ins em linha do tempo por dia, com os bloqueios em aberto no alto, há quantos check-ins seguidos cada um aparece e quais saíram no check-in seguinte; pauta e registro da Conversa com o cliente, harness e suas mudanças |
 | Reuniões | Time | Reuniões fora dos ritos: registrar com o resumo e a transcrição, ver o que saiu de cada uma (decisões, dúvidas, pendências, intenções), fechar pendências e levar a transcrição ao Assistente |
@@ -242,6 +242,40 @@ e `remove_design`.
   tela; nesse caso quem vê precisa ter acesso ao arquivo no Figma (link público ou login). Links
   do Figma Make usam o embed antigo (`figma.com/embed`), que o Figma mantém. Links que não são do
   Figma só abrem em outra aba.
+
+## Arquivos anexados: MinIO
+
+Intenções e reuniões recebem arquivos: o print do problema, o documento ou a planilha do cliente,
+os slides e a gravação de uma reunião. Na página da intenção (aba Texto, seção **Arquivos**) e em
+cada reunião aberta, o botão **Anexar arquivo** ou o arrastar e soltar envia um ou mais arquivos
+(até 10 por vez, até `AIGILE_FILE_MAX_MB` cada, padrão 25 MB). O cliente anexa arquivos aos
+pedidos que ele fez, enquanto estão abertos, pelo canal dele, e vê os arquivos desses pedidos;
+reuniões ficam só com o time.
+
+- **Onde ficam.** O conteúdo vai para um bucket S3: no `docker-compose.yml`, o serviço `minio`
+  (bucket `aigile-files`, criado pelo hub no primeiro envio, volume `filedata`). O MinIO não publica
+  mais imagens gratuitas, então o compose compila o MinIO do código oficial
+  (`github.com/minio/minio`, em `hub/minio/Dockerfile`): a primeira subida leva alguns minutos a
+  mais. A versão é a tag em `MINIO_RELEASE` (padrão `RELEASE.2025-10-15T17-29-55Z`). A API (9000) e o
+  console (9001) do MinIO só respondem nesta máquina; o navegador nunca fala com o MinIO: o hub
+  confere quem pede e entrega o arquivo em `/api/files/<id>`. Sem `AIGILE_S3_*`, como em
+  `pnpm demo`, os arquivos ficam numa pasta (`AIGILE_FILES_DIR`, padrão `.data/files`).
+- **Registro.** Cada arquivo é um registro `file` no log (nome, tipo, tamanho, a chave no bucket,
+  quem anexou e quando) e entra na auditoria. Retirar um arquivo (`remove_file`, só o time) pede
+  motivo e grava `file_removed`; o conteúdo continua no bucket e o time ainda o abre pelo histórico.
+  `get_intent` lista os arquivos da intenção e `list_files` os de uma intenção ou reunião, para o
+  assistente de IA saber o que existe.
+- **Segurança.** Imagens, PDF, texto, áudio e vídeo abrem no navegador; qualquer outro tipo é
+  baixado, com `nosniff` e uma CSP `sandbox`, para que uma página ou script enviado nunca rode no
+  endereço do hub.
+
+Se as portas 9000 ou 9001 já estiverem ocupadas na máquina, troque `MINIO_PORT` e
+`MINIO_CONSOLE_PORT` no `hub/.env`; o hub fala com o MinIO pela rede interna do compose e não depende
+delas.
+
+Para usar o MinIO do compose com o hub em `pnpm dev`, suba só ele (`docker compose up -d minio`) e
+rode o hub com `AIGILE_S3_ENDPOINT=http://127.0.0.1:9000`, `AIGILE_S3_ACCESS_KEY=aigile` e
+`AIGILE_S3_SECRET_KEY` igual a `MINIO_ROOT_PASSWORD` do `hub/.env`.
 
 ## Reuniões fora dos ritos
 
@@ -293,7 +327,7 @@ hoje. Quem trabalha em dois projetos cria um token em cada um e registra dois se
 assistente, cada um na pasta do seu repositório. Sair do projeto, ou ter a conta desativada,
 para o token na hora.
 
-`POST /mcp` é o hub inteiro para o papel da pessoa: 36 ferramentas e os roteiros como prompts
+`POST /mcp` é o hub inteiro para o papel da pessoa: 38 ferramentas e os roteiros como prompts
 para o time, 7 ferramentas para o cliente. `POST /mcp/<servidor>` (work, memory, rituals, repo,
 client) é um servidor só. Quem age vem do token: uma chamada em nome de outra pessoa é recusada.
 O que o assistente grava aparece na interface de todo o projeto na hora (veja Tempo real).
@@ -372,6 +406,10 @@ partida.
 | `ANTHROPIC_API_KEY`, `AIGILE_AGENT_*` | Provedores do Assistente de IA (veja Chat com IA dentro do hub) |
 | `AIGILE_SECRET_KEY` | Chave mestra (32 caracteres ou mais) que cifra as chaves que cada projeto e cada pessoa guardam. Sem ela, o hub não aceita chaves. Perdê-la perde as chaves guardadas |
 | `FIGMA_ACCESS_TOKEN` | Opcional: nome e miniatura dos frames do Figma anexados como spec de interface |
+| `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD` | Usuário (padrão `aigile`) e senha do MinIO do compose, onde ficam os arquivos anexados. O instalador gera a senha |
+| `AIGILE_S3_ENDPOINT`, `AIGILE_S3_BUCKET`, `AIGILE_S3_ACCESS_KEY`, `AIGILE_S3_SECRET_KEY`, `AIGILE_S3_REGION` | Onde o hub guarda os arquivos anexados. O compose aponta para o MinIO dele; fora do compose, qualquer serviço S3. Sem eles, uma pasta (`AIGILE_FILES_DIR`, padrão `.data/files`) |
+| `AIGILE_FILE_MAX_MB` | Tamanho máximo de cada arquivo anexado, em MB (padrão 25) |
+| `MINIO_RELEASE`, `MINIO_PORT`, `MINIO_CONSOLE_PORT`, `MINIO_BIND` | A versão do MinIO compilada pelo compose (uma tag do repositório oficial) e as portas da API e do console (padrão 9000 e 9001, só nesta máquina) |
 
 Para migrar um hub do kit, aponte `AIGILE_SEED` para a pasta de dados dele (`kit/hub/data`) na
 primeira partida, com o banco vazio. Intenções, fila, harness e registros entram com os mesmos ids.

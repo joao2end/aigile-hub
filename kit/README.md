@@ -321,14 +321,17 @@ registra só o relato.
 
 ## Os servidores MCP
 
-O endereço `<hub>/mcp` reúne os servidores que o papel da pessoa alcança: 36 ferramentas para o
-time (as 35 dos quatro primeiros servidores abaixo e a `playbook`) e 7 para o cliente. Cada servidor também atende sozinho, em
+O endereço `<hub>/mcp` reúne os servidores que o papel da pessoa alcança: 38 ferramentas para o
+time (as 37 dos quatro primeiros servidores abaixo e a `playbook`) e 7 para o cliente. Cada servidor também atende sozinho, em
 `<hub>/mcp/<work|memory|rituals|repo|client>`, para quem quer ligar só uma parte.
 
-**`aigile-work`** (11 ferramentas): `status`, `list_intents`, `get_intent`, `create_intent`,
+**`aigile-work`** (13 ferramentas): `status`, `list_intents`, `get_intent`, `create_intent`,
 `update_intent`, `set_status`, `approve`, `reorder_queue`, `attach_design`, `list_designs`,
-`remove_design`. As três últimas tratam a spec de interface (links do Figma e protótipos, como
-registros `design_ref` no histórico); uma intenção marcada `ui: yes` só fica pronta com uma.
+`remove_design`, `list_files`, `remove_file`. `attach_design`, `list_designs` e `remove_design`
+tratam a spec de interface (links do Figma e protótipos, como registros `design_ref` no
+histórico); uma intenção marcada `ui: yes` só fica pronta com uma. `list_files` e `remove_file`
+tratam os arquivos anexados a intenções e reuniões (registros `file` e `file_removed`); anexar
+exige enviar o arquivo, e isso só o hub faz, pela página da intenção ou da reunião.
 
 **`aigile-memory`** (11): `record_decision`, `open_question`, `answer_question`, `search`,
 `timeline`, `get_harness`, `record_meeting`, `add_meeting_outputs`, `list_meetings`,

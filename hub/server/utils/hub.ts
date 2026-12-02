@@ -26,6 +26,10 @@
 //   AIGILE_DEMO_LOGIN=1    sign in by choosing a name from anywhere: only for a public demo hub with
 //                          seeded, throwaway data (it does not turn on the local Claude Code agent)
 //   AIGILE_SECRET_KEY      master key (32+ characters) that seals the keys people and projects store
+//   AIGILE_S3_ENDPOINT, AIGILE_S3_BUCKET, AIGILE_S3_ACCESS_KEY, AIGILE_S3_SECRET_KEY, AIGILE_S3_REGION
+//                          where attached files go (MinIO in docker-compose.yml, or any S3 service);
+//                          without them, a folder (AIGILE_FILES_DIR, default .data/files)
+//   AIGILE_FILE_MAX_MB     largest attached file, in megabytes (default 25)
 //   ANTHROPIC_API_KEY, AIGILE_AGENT_*  server-wide providers of the chat agent (server/core/agent);
 //                          an open hub leaves them unset and each project sets its own key
 import { existsSync, readFileSync } from 'node:fs';
@@ -37,12 +41,15 @@ import { loadPlaybooks } from 'aigile-kit/hub/lib/playbooks.mjs';
 import { AuthError, hasAdmin, setClock, membersOf, syncPeople, updateAccount, type PersonConfig, type Project, type Signup } from '../core/auth.ts';
 import { openDatabase, type Database } from '../core/db.ts';
 import { Hub, writeAudit, type AuditEntry, type HubProject } from '../core/hub.ts';
+import { createStorage, type FileStorage } from '../core/files.ts';
 import { createProject, firstProject, updateProject } from '../core/projects.ts';
 import { importFolder } from '../core/seed.ts';
 import type { ProjectIntegrations } from '../core/integrations.ts';
 
 export interface HubRuntime {
   database: Database;
+  /** Where the content of attached files is kept. */
+  files: FileStorage;
   now: () => Date;
   /** The harness a new project starts with. */
   harnessTemplate: string;
@@ -129,6 +136,7 @@ async function openHub(): Promise<HubRuntime> {
   const github = makeGitHub({ token: env.GITHUB_TOKEN });
   return {
     database,
+    files: createStorage(env),
     now,
     harnessTemplate,
     hubFor: (project, integrations) => new Hub({

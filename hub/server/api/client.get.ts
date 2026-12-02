@@ -1,6 +1,7 @@
 // What a client sees: their own requests, the questions addressed to the client and what they did
-// through the channel. Never the team's internal history.
+// through the channel, and the files attached to those requests. Never the team's internal history.
 import { isClient } from 'aigile-kit/hub/lib/config.mjs';
+import { filesOf, takesFiles } from 'aigile-kit/hub/lib/files.mjs';
 import { confirmationOf, listItems, samePerson, slug } from 'aigile-kit/hub/lib/store.mjs';
 
 const VISIBLE_SECTIONS = ['Problema', 'Exemplos de aceite', 'Fora do escopo', 'Como ver'];
@@ -28,6 +29,8 @@ export default defineEventHandler(async (event) => {
     intents: mine.map((i) => ({
       id: i.id, title: i.title, status: i.status, approved: Boolean(i.approved_by), created: i.created, accepted: i.accepted,
       draft: draftState(i), confirmedBefore: i.status === 'draft' && Boolean(confirmationOf(confirmed, i)?.ok && confirmationOf(confirmed, i)?.stale),
+      files: filesOf(store, { intent: i.id }).map((f: any) => ({ id: f.id, name: f.name, mime: f.mime, size: f.size, by: f.by, at: f.at })),
+      takesFiles: takesFiles(i),
       sections: Object.fromEntries(VISIBLE_SECTIONS.filter((s) => i.sections[s]).map((s) => [s, i.sections[s]])),
     })),
     questions: store.openQuestions().filter((q) => forClient(q.to)).map((q) => ({ id: q.id, question: q.question, options: q.options, intent: q.intent, at: q.at })),

@@ -1,6 +1,7 @@
 // aigile-work: the intent queue and the intent loop. Replaces the board: `status` is the view.
 import { forecast, weekMetrics, whenReady } from '../tools/flow-metrics.mjs';
 import { designsOf, describeDesign, parseDesignUrl, touchesUi } from './design.mjs';
+import { describeFile, fileById, filesOf } from './files.mjs';
 import { actionLine, openActions } from './meetings.mjs';
 import { list, schema, str } from './rpc.mjs';
 import { confirmationOf, listItems, samePerson, STATUSES } from './store.mjs';
@@ -115,13 +116,14 @@ export function statusView(store, person) {
   return lines.join('\n');
 }
 
-const describe = (i, designs = []) => [
+const describe = (i, designs = [], files = []) => [
   `# ${label(i)}`,
   `status: ${i.status} · risco: ${i.risk} · pedido por: ${i.requested_by} · responsável: ${i.owner || '-'} · aprovado por: ${i.approved_by || '-'}`,
   `criada: ${i.created} · iniciada: ${i.started || '-'} · aceita: ${i.accepted || '-'} · recusas: ${i.reopened || 0}`,
   '',
   ...Object.entries(i.sections).map(([name, text]) => `## ${name}\n${text}\n`),
   ...(designs.length || touchesUi(i) ? [`## Spec de interface\n${designs.length ? bullets(designs.map(describeDesign)) : '(mexe na interface, nenhuma spec anexada)'}\n`] : []),
+  ...(files.length ? [`## Arquivos anexados\n${bullets(files.map(describeFile))}\n`] : []),
   `Fonte: ${i.file}`,
 ].join('\n');
 
@@ -159,7 +161,7 @@ export function workTools(store) {
       name: 'get_intent',
       description: 'Texto completo de uma intenção: problema, exemplos de aceite, fora do escopo, evidência, estado e datas.',
       inputSchema: schema({ id: str('Id da intenção, por exemplo I-003.') }, ['id']),
-      handler: ({ id }) => { const i = store.intent(id); return describe(i, designsOf(store, i.id)); },
+      handler: ({ id }) => { const i = store.intent(id); return describe(i, designsOf(store, i.id), filesOf(store, { intent: i.id })); },
     },
     {
       name: 'create_intent',
@@ -262,6 +264,32 @@ export function workTools(store) {
         if (!found) throw new Error(`${intent.id} não tem spec ativa com id ${design}.`);
         store.append('design_ref_removed', by, { intent: intent.id, design, url: found.url, reason });
         return `Spec ${design} retirada de ${intent.id}.`;
+      },
+    },
+    {
+      name: 'list_files',
+      description: 'Arquivos anexados a uma intenção ou a uma reunião (prints, documentos, slides, gravações), com quem anexou, quando, tipo e tamanho. Anexar exige enviar o arquivo: a pessoa faz isso na página da intenção ou da reunião no hub.',
+      inputSchema: schema({ intent: str('Id da intenção, por exemplo I-003.'), meeting: str('Id da reunião, por exemplo M-002.') }),
+      handler: ({ intent, meeting }) => {
+        if (!intent && !meeting) throw new Error('Informe a intenção (intent) ou a reunião (meeting).');
+        const target = intent ? { intent: store.intent(intent).id } : { meeting: String(meeting).trim().toUpperCase() };
+        const files = filesOf(store, target);
+        const name = target.intent ?? target.meeting;
+        return files.length ? bullets(files.map(describeFile)) : `${name} não tem arquivo anexado.`;
+      },
+    },
+    {
+      name: 'remove_file',
+      description: 'Retira um arquivo anexado por engano ou substituído. O registro de quem anexou continua no histórico; a retirada também fica registrada, com o motivo.',
+      actor: 'by',
+      inputSchema: schema({ file: str('Id do registro do arquivo (aparece entre colchetes em list_files).'), reason: str('Motivo.'), by: str('Quem está retirando.') }, ['file', 'reason', 'by']),
+      handler: ({ file, reason, by }) => {
+        const found = fileById(store, file);
+        if (!found) throw new Error(`Nenhum arquivo ativo com id ${file}.`);
+        if (!String(reason ?? '').trim()) throw new Error('Informe o motivo da retirada.');
+        const target = found.intent ? { intent: found.intent } : { meeting: found.meeting };
+        store.append('file_removed', by, { file: found.id, ...target, name: found.name, reason });
+        return `Arquivo ${found.name} [${found.id}] retirado de ${target.intent ?? target.meeting}.`;
       },
     },
     {
