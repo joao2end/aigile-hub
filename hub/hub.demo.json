@@ -1,0 +1,7 @@
+{
+  "name": "Hub Aigile · demonstração",
+  "repositories": [
+    { "id": "app", "github": "exemplo/app-tarefas", "branch": "main" }
+  ],
+  "people": []
+}

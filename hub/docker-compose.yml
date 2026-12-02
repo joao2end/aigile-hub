@@ -1,0 +1,48 @@
+# The hub with Postgres. The easy way is the installer, which writes .env and starts everything:
+#   sh hub/install.sh                    (Windows: powershell -File hub\install.ps1)
+# By hand, from this folder:
+#   docker compose up -d --build
+# Nothing has to be configured to start: the first visit creates the administrator's account, and
+# projects and people are registered in the interface. Optional settings go in hub/.env (see
+# .env.example). With COMPOSE_PROFILES=https and AIGILE_DOMAIN set, Caddy serves the hub over HTTPS
+# with an automatic certificate.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: aigile
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aigile}
+      POSTGRES_DB: aigile_hub
+    volumes: [hubdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aigile -d aigile_hub"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  hub:
+    build: { context: .., dockerfile: hub/Dockerfile }
+    image: aigile-hub:local
+    env_file: [{ path: .env, required: false }]
+    environment:
+      DATABASE_URL: postgres://aigile:${POSTGRES_PASSWORD:-aigile}@db:5432/aigile_hub
+    # This machine only by default. AIGILE_BIND=0.0.0.0 opens the port to the network (plain HTTP).
+    ports: ["${AIGILE_BIND:-127.0.0.1}:${AIGILE_PORT:-3000}:3000"]
+    depends_on: { db: { condition: service_healthy } }
+    restart: unless-stopped
+
+  # HTTPS with a certificate from Let's Encrypt, for a hub open to the internet. Needs a domain
+  # pointing to this machine and ports 80 and 443 free.
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    command: caddy reverse-proxy --from ${AIGILE_DOMAIN:-localhost} --to hub:3000
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: [caddydata:/data, caddyconfig:/config]
+    depends_on: [hub]
+    restart: unless-stopped
+
+volumes:
+  hubdata:
+  caddydata:
+  caddyconfig:

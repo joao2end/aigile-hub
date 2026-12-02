@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub Aigile — como funciona e como instalar</title>
+<meta name="description" content="O hub do Aigile: o lugar único do time, aberto a qualquer assistente de IA pelo MCP. Peças, ferramentas, contas, dados, arquitetura e como instalar na sua máquina ou num servidor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1b2b'/%3E%3Cpath d='M16 7a9 9 0 0 1 9 9' fill='none' stroke='%232dd4bf' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M25 16a9 9 0 0 1-9 9M16 25a9 9 0 0 1-9-9M7 16a9 9 0 0 1 9-9' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='3.2' stroke-linecap='round' stroke-dasharray='11 3'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: oklch(0.985 0.004 230);
+  --bg-sunk: oklch(0.965 0.007 230);
+  --surface: #fff;
+  --ink: oklch(0.22 0.035 245);
+  --ink-2: oklch(0.42 0.03 245);
+  --ink-3: oklch(0.55 0.025 245);
+  --line: oklch(0.9 0.01 240);
+  --line-2: oklch(0.85 0.012 240);
+  --accent: oklch(0.52 0.1 190);
+  --accent-ink: oklch(0.42 0.09 190);
+  --accent-soft: oklch(0.95 0.035 190);
+  --on-accent: #fff;
+  --pass: oklch(0.55 0.13 155);
+  --pass-soft: oklch(0.95 0.04 155);
+  --fail: oklch(0.57 0.18 25);
+  --fail-soft: oklch(0.96 0.03 25);
+  --warn: oklch(0.68 0.14 70);
+  --warn-soft: oklch(0.96 0.04 80);
+  --navy: oklch(0.2 0.04 245);
+  --shadow: 0 1px 2px oklch(0.2 0.04 245 / 0.06), 0 12px 32px -8px oklch(0.2 0.04 245 / 0.14);
+  --shadow-lg: 0 2px 4px oklch(0.2 0.04 245 / 0.05), 0 30px 60px -20px oklch(0.2 0.04 245 / 0.28);
+  --radius: 12px;
+  --font: "Onest", ui-sans-serif, system-ui, sans-serif;
+  --mono: "Fragment Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --wrap: 1180px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: oklch(0.17 0.02 245);
+    --bg-sunk: oklch(0.145 0.02 245);
+    --surface: oklch(0.21 0.022 245);
+    --ink: oklch(0.95 0.008 230);
+    --ink-2: oklch(0.8 0.015 235);
+    --ink-3: oklch(0.68 0.02 240);
+    --line: oklch(0.3 0.02 245);
+    --line-2: oklch(0.36 0.02 245);
+    --accent: oklch(0.74 0.11 185);
+    --accent-ink: oklch(0.8 0.1 185);
+    --accent-soft: oklch(0.3 0.05 190);
+    --on-accent: oklch(0.18 0.03 220);
+    --pass: oklch(0.75 0.14 155);
+    --pass-soft: oklch(0.3 0.05 155);
+    --fail: oklch(0.72 0.15 25);
+    --fail-soft: oklch(0.3 0.06 25);
+    --warn: oklch(0.8 0.13 75);
+    --warn-soft: oklch(0.32 0.05 75);
+    --navy: oklch(0.12 0.02 245);
+    --shadow: 0 1px 2px #0006, 0 12px 32px -8px #0008;
+    --shadow-lg: 0 2px 4px #0005, 0 30px 60px -20px #000a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: oklch(0.17 0.02 245);
+  --bg-sunk: oklch(0.145 0.02 245);
+  --surface: oklch(0.21 0.022 245);
+  --ink: oklch(0.95 0.008 230);
+  --ink-2: oklch(0.8 0.015 235);
+  --ink-3: oklch(0.68 0.02 240);
+  --line: oklch(0.3 0.02 245);
+  --line-2: oklch(0.36 0.02 245);
+  --accent: oklch(0.74 0.11 185);
+  --accent-ink: oklch(0.8 0.1 185);
+  --accent-soft: oklch(0.3 0.05 190);
+  --on-accent: oklch(0.18 0.03 220);
+  --pass: oklch(0.75 0.14 155);
+  --pass-soft: oklch(0.3 0.05 155);
+  --fail: oklch(0.72 0.15 25);
+  --fail-soft: oklch(0.3 0.06 25);
+  --warn: oklch(0.8 0.13 75);
+  --warn-soft: oklch(0.32 0.05 75);
+  --navy: oklch(0.12 0.02 245);
+  --shadow: 0 1px 2px #0006, 0 12px 32px -8px #0008;
+  --shadow-lg: 0 2px 4px #0005, 0 30px 60px -20px #000a;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 17px/1.6 var(--font); font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+::selection { background: var(--accent); color: var(--on-accent); }
+img, svg { display: block; max-width: 100%; }
+a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.12; letter-spacing: -0.025em; font-weight: 600; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; letter-spacing: 0; }
+p code, li code, td code { background: var(--bg-sunk); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+.sunk p code, .sunk li code, .sunk td code { background: var(--surface); }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 100; background: var(--surface); padding: 8px 14px; border-radius: 8px; }
+.skip:focus { left: 8px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px;
+  border-radius: 999px; font: 500 15px/1 var(--font); text-decoration: none; white-space: nowrap;
+  transition: background-color .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease);
+}
+.btn svg { width: 16px; height: 16px; transition: transform .25s var(--ease); }
+.btn:hover svg { transform: translateX(2px); }
+.btn-primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 1px 0 oklch(1 0 0 / .2) inset, 0 1px 2px oklch(0.2 0.04 245 / .25), 0 6px 14px -6px oklch(0.2 0.04 245 / .35); }
+.btn-primary:hover { background: var(--accent-ink); text-decoration: none; }
+.btn-primary:active { transform: translateY(1px); }
+.btn-ghost { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+.btn-ghost:hover { background: var(--surface); text-decoration: none; }
+
+/* Header */
+.top {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in oklch, var(--bg) 82%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid transparent; transition: border-color .3s;
+}
+.top.scrolled { border-bottom-color: var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 650; font-size: 18px; letter-spacing: -0.02em; white-space: nowrap; }
+.brand svg { width: 26px; height: 26px; }
+.nav { display: flex; gap: 22px; margin-left: auto; }
+.nav a { color: var(--ink-2); text-decoration: none; font-size: 14.5px; font-weight: 450; }
+.nav a:hover { color: var(--ink); }
+.top .btn { height: 36px; padding: 0 14px; font-size: 14px; }
+@media (max-width: 1000px) { .nav { display: none; } .top .btn { margin-left: auto; } }
+
+/* Hero */
+.hero { padding: clamp(48px, 8vw, 96px) 0 clamp(64px, 9vw, 112px); position: relative; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.hero h1 { font-size: clamp(40px, 5.2vw, 64px); letter-spacing: -0.035em; line-height: 1.02; font-weight: 640; }
+.hero .lede { margin-top: 24px; font-size: clamp(17px, 1.5vw, 19.5px); color: var(--ink-2); max-width: 34em; line-height: 1.55; }
+.hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+.proposal { margin-top: 24px; display: flex; gap: 10px; align-items: flex-start; max-width: 36em; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft); font-size: 14.5px; line-height: 1.5; color: color-mix(in oklch, var(--ink) 82%, var(--warn)); }
+.proposal svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: color-mix(in oklch, var(--warn) 75%, var(--ink)); }
+.hero-bg {
+  position: absolute; inset: 0 0 auto 0; height: 100%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 85% 30%, color-mix(in oklch, var(--accent) 13%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 60% 90%, color-mix(in oklch, var(--accent) 6%, transparent), transparent 70%);
+}
+@media (max-width: 960px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } }
+
+/* Session panel (hero) */
+.demo { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow-lg); overflow: hidden; outline: 1px solid color-mix(in oklch, var(--line) 70%, transparent); }
+.demo-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.demo-head .title { font-weight: 600; font-size: 15px; }
+.demo-head .id { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); margin-left: auto; }
+.demo-body { padding: 18px 20px 20px; display: grid; gap: 14px; }
+.label { font-size: 12px; font-weight: 600; color: var(--ink-3); letter-spacing: 0.01em; margin: 0 0 8px; }
+.term { font-family: var(--mono); font-size: 12.5px; line-height: 1.75; background: var(--navy); color: oklch(0.88 0.015 230); border-radius: 10px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
+.term .dim { color: oklch(0.65 0.02 240); }
+.term .r { color: oklch(0.72 0.15 25); }
+.term .g { color: oklch(0.78 0.14 155); }
+.term .c { color: oklch(0.8 0.1 190); }
+.chat { display: grid; gap: 10px; }
+.msg { max-width: 88%; font-size: 13.5px; line-height: 1.5; padding: 10px 13px; border-radius: 14px; }
+.msg .from { display: block; font-size: 12px; font-weight: 600; margin-bottom: 2px; opacity: .75; }
+.msg.me { justify-self: end; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 4px; }
+.msg.ai { background: var(--bg-sunk); color: var(--ink-2); border-bottom-left-radius: 4px; }
+.msg.ai .src { display: block; margin-top: 6px; font-size: 12px; color: var(--ink-3); font-family: var(--mono); }
+.refusal { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; padding: 10px 12px; border-radius: 10px; background: var(--fail-soft); color: var(--ink); }
+.refusal svg { width: 18px; height: 18px; color: var(--fail); flex: none; margin-top: 1px; }
+.demo-foot { padding: 11px 18px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); }
+
+/* Sections */
+section { padding: clamp(72px, 10vw, 128px) 0; }
+.sunk { background: var(--bg-sunk); border-block: 1px solid var(--line); }
+.h2 { font-size: clamp(30px, 3.6vw, 46px); max-width: 18em; }
+.intro { margin-top: 18px; font-size: 18.5px; color: var(--ink-2); max-width: 40em; line-height: 1.6; }
+.prose { color: var(--ink-2); max-width: 38em; }
+.prose p + p { margin-top: 1em; }
+.panel { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px 26px 24px; }
+.panel h3 { font-size: 19px; }
+.panel > p { color: var(--ink-2); margin-top: 10px; font-size: 15.5px; }
+
+/* Five conditions */
+.conds { margin-top: 48px; background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.cond { display: grid; grid-template-columns: 44px minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 0 20px; padding: 20px 24px; border-top: 1px solid var(--line); align-items: start; }
+.cond:first-child { border-top: 0; }
+.cond .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 500 12.5px var(--mono); color: var(--accent-ink); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) 45%, transparent); }
+.cond h3 { font-size: 17px; letter-spacing: -0.015em; padding-top: 3px; }
+.cond p { font-size: 15px; color: var(--ink-2); padding-top: 3px; }
+@media (max-width: 760px) {
+  .cond { grid-template-columns: 40px minmax(0, 1fr); padding: 18px; }
+  .cond p { grid-column: 2; margin-top: 6px; }
+}
+
+/* Architecture diagram */
+.hub-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.15fr) auto minmax(0, 1fr); align-items: center; margin-top: 56px; }
+.hub-col { display: grid; gap: 14px; }
+.actor { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 14px 16px; font-size: 14px; }
+.actor b { display: block; font-weight: 600; font-size: 15px; }
+.actor span { color: var(--ink-3); font-size: 13px; }
+.core { background: var(--navy); color: oklch(0.93 0.01 230); border-radius: 16px; padding: 24px; box-shadow: var(--shadow-lg); }
+.core h3 { font-size: 20px; color: #fff; display: flex; align-items: center; gap: 10px; }
+.core h3 svg { width: 22px; height: 22px; }
+.core ul { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.core li { font-size: 12.5px; padding: 4px 10px; border-radius: 999px; background: oklch(1 0 0 / 0.08); color: oklch(0.88 0.015 230); }
+.core li code { font-size: 12px; background: none; padding: 0; }
+.core p code { background: oklch(1 0 0 / 0.1); color: #fff; }
+.core p { font-size: 13.5px; color: oklch(0.78 0.02 235); margin-top: 16px; line-height: 1.5; }
+.conn { display: grid; gap: 66px; }
+.conn div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--mono); font-size: 11px; color: var(--ink-3); width: 92px; text-align: center; }
+.conn div i { display: block; width: 100%; height: 1.5px; background: var(--line-2); position: relative; }
+.conn div i::after { content: ""; position: absolute; right: -1px; top: -3.5px; border: 4px solid transparent; border-left: 6px solid var(--line-2); border-right: 0; }
+.conn.rev div i::after { right: auto; left: -1px; border-left: 0; border-right: 6px solid var(--line-2); }
+.parts { margin-top: 48px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.parts .panel h3 { font-size: 17px; }
+.parts .panel p { font-size: 15px; }
+@media (max-width: 960px) {
+  .hub-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .conn { display: flex; justify-content: center; }
+  .conn div { display: none; }
+  .conn div:first-child { display: flex; width: auto; gap: 6px; }
+  .conn div i { width: 1.5px; height: 14px; }
+  .conn div i::after { display: none; }
+  .conn div:first-child { font-size: 0; }
+  .conn div:first-child::after { content: "MCP com token · navegador com sessão"; font-size: 11px; }
+  .conn.rev div:first-child::after { content: "SQL · leitura e webhooks do GitHub"; }
+  .parts { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* MCP servers */
+.servers { margin-top: 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.server { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 24px; }
+.server header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.server h3 { font-size: 18px; font-family: var(--mono); font-weight: 400; letter-spacing: 0; }
+.server .count { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.server .who { margin-left: auto; font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); }
+.server .who.client { background: var(--warn-soft); color: color-mix(in oklch, var(--warn) 70%, var(--ink)); }
+.server p { font-size: 15px; color: var(--ink-2); margin-top: 10px; }
+.tools { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tools li { font-family: var(--mono); font-size: 12px; padding: 3px 9px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-2); }
+.server.wide { grid-column: 1 / -1; }
+@media (max-width: 860px) { .servers { grid-template-columns: minmax(0, 1fr); } }
+
+/* Tables */
+.tbl { margin-top: 28px; background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.tbl-scroll { overflow-x: auto; }
+.tbl table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 560px; }
+.tbl th, .tbl td { padding: 12px 18px; text-align: left; border-top: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+.tbl thead th { border-top: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-3); background: var(--bg-sunk); }
+.tbl tbody th { font-weight: 600; color: var(--ink); font-size: 14.5px; white-space: nowrap; }
+.tbl .cap { padding: 12px 18px 14px; font-size: 12.5px; color: var(--ink-3); border-top: 1px solid var(--line); line-height: 1.5; }
+
+/* Rules */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+.rules { margin: 28px 0 0; padding: 0; list-style: none; }
+.rules li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); font-size: 15.5px; color: var(--ink-2); }
+.rules li svg { width: 18px; height: 18px; color: var(--fail); margin-top: 3px; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+
+/* Steps */
+.adopt { margin: 28px 0 0; padding: 0; list-style: none; counter-reset: s; }
+.adopt li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 15.5px; color: var(--ink-2); }
+.adopt li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 500 12.5px var(--mono); color: var(--accent-ink); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) 45%, transparent); }
+.adopt li b { color: var(--ink); font-weight: 600; }
+.must { margin-top: 20px; font-size: 15px; color: color-mix(in oklch, var(--ink) 78%, var(--accent)); padding: 16px 18px; border-radius: 10px; background: var(--accent-soft); }
+
+/* Data */
+.data { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+.groups { display: grid; gap: 0; }
+.group { padding: 16px 0; border-top: 1px solid var(--line); }
+.group:first-child { border-top: 0; padding-top: 0; }
+.group h3 { font-size: 16px; letter-spacing: -0.01em; }
+.group p { font-size: 14.5px; color: var(--ink-2); margin-top: 4px; }
+.group .tools { margin-top: 10px; }
+@media (max-width: 860px) { .data { grid-template-columns: minmax(0, 1fr); } }
+
+/* Code tree */
+.inside { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+.flow { margin: 0; padding: 0; list-style: none; counter-reset: f; }
+.flow li { counter-increment: f; display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-2); }
+.flow li:first-child { border-top: 0; padding-top: 0; }
+.flow li::before { content: counter(f); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 500 12.5px var(--mono); color: var(--accent-ink); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) 45%, transparent); }
+@media (max-width: 960px) { .inside { grid-template-columns: minmax(0, 1fr); } }
+
+/* Install */
+.paths { margin-top: 48px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.path { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 22px 24px; display: grid; gap: 12px; }
+.path h3 { font-size: 18px; }
+.path .for { font-size: 13.5px; color: var(--accent-ink); font-weight: 500; margin-top: -6px; }
+.path p { font-size: 14.5px; color: var(--ink-2); }
+.code { position: relative; }
+.code .term { font-size: 12px; line-height: 1.7; padding: 12px 14px; padding-right: 64px; }
+.copy { position: absolute; top: 8px; right: 8px; appearance: none; border: 0; cursor: pointer; font: 500 11.5px var(--font); padding: 4px 8px; border-radius: 6px; background: oklch(1 0 0 / 0.1); color: oklch(0.88 0.015 230); }
+.copy:hover { background: oklch(1 0 0 / 0.18); }
+.clone { margin-top: 32px; max-width: 760px; }
+@media (max-width: 1060px) { .paths { grid-template-columns: minmax(0, 1fr); max-width: 760px; } }
+
+/* Caveat */
+.caveat { margin-top: 40px; display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding: 22px 24px; border-radius: var(--radius); background: var(--warn-soft); color: var(--ink); }
+.caveat svg { width: 22px; height: 22px; color: color-mix(in oklch, var(--warn) 75%, var(--ink)); margin-top: 2px; }
+.caveat h3 { font-size: 16px; letter-spacing: -0.01em; }
+.caveat p { font-size: 15px; color: color-mix(in oklch, var(--ink) 82%, var(--warn)); margin-top: 6px; }
+
+/* Build your own */
+.own { margin-top: 48px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.own .panel h3 { font-size: 18px; }
+.own .panel p { font-size: 15px; }
+.own .panel .tag { margin-top: 14px; font-size: 13px; color: var(--ink-3); }
+@media (max-width: 960px) { .own { grid-template-columns: minmax(0, 1fr); } }
+
+/* Close */
+.close { background: var(--navy); color: oklch(0.93 0.01 230); padding: clamp(80px, 11vw, 136px) 0; position: relative; overflow: hidden; }
+.close::before { content: ""; position: absolute; inset: 0; background: radial-gradient(50% 70% at 80% 0%, oklch(0.6 0.1 190 / 0.25), transparent 70%); pointer-events: none; }
+.close .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 48px; align-items: end; }
+.close h2 { color: #fff; font-size: clamp(32px, 4vw, 52px); }
+.close p { margin-top: 18px; font-size: 18px; color: oklch(0.8 0.02 235); max-width: 34em; }
+.close .ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.close .btn-primary { background: oklch(0.78 0.11 185); color: oklch(0.18 0.03 220); }
+.close .btn-primary:hover { background: oklch(0.84 0.1 185); }
+.close .btn-ghost { color: #fff; box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.25); }
+.close .btn-ghost:hover { background: oklch(1 0 0 / 0.06); }
+@media (max-width: 860px) { .close .wrap { grid-template-columns: minmax(0, 1fr); } .close .ctas { justify-content: flex-start; } }
+footer { background: var(--navy); color: oklch(0.65 0.02 240); font-size: 13.5px; border-top: 1px solid oklch(1 0 0 / 0.08); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; padding-block: 24px; }
+footer a { color: oklch(0.82 0.02 235); }
+footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
+
+/* Reveal (content visible by default; only enhanced when JS runs) */
+.js .rv { opacity: 0; transform: translateY(14px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.js .rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .js .rv { opacity: 1; transform: none; transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></g></symbol>
+    <symbol id="i-hub" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="12" cy="20.5" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="20.5" cy="12" r="1.5"/><path d="M12 5v4M12 15v4M5 12h4M15 12h4"/></g></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Hub Aigile, início">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--navy)"/><path d="M16 7a9 9 0 0 1 9 9" fill="none" stroke="oklch(0.78 0.12 185)" stroke-width="3.2" stroke-linecap="round"/><path d="M25 16a9 9 0 0 1-9 9M16 25a9 9 0 0 1-9-9M7 16a9 9 0 0 1 9-9" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="11 3"/></svg>
+      Hub Aigile
+    </a>
+    <nav class="nav" aria-label="Seções">
+      <a href="#pecas">Peças</a>
+      <a href="#mcp">MCP</a>
+      <a href="#contas">Contas</a>
+      <a href="#dados">Dados</a>
+      <a href="#por-dentro">Por dentro</a>
+      <a href="#instalar">Instalar</a>
+      <a href="#seu-hub">Seu hub</a>
+    </nav>
+    <a class="btn btn-primary" href="/">Testar o hub</a>
+  </div>
+</header>
+
+<main id="conteudo">
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="hero-bg"></div>
+    <div class="wrap">
+      <div class="rv">
+        <h1 id="h-hero">O lugar único do time, aberto a qualquer assistente de IA</h1>
+        <p class="lede">O hub guarda a fila, as intenções, as decisões, os check-ins, o harness e o que o cliente disse. Cada pessoa trabalha com o assistente que já usa, ligado ao hub pelo MCP, e o hub cobra as regras do Aigile em cada chamada. Esta página mostra como ele é montado e como pôr um no ar.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="/">Entrar na demonstração <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost" href="#instalar">Instalar o seu <svg aria-hidden="true"><use href="#i-down"/></svg></a>
+        </div>
+        <p class="proposal"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>O hub é uma sugestão de implementação do Aigile, que ainda é uma proposta: nenhum time o usou no dia a dia. Os testes automatizados passam; o uso real ainda precisa ser medido.</span></p>
+      </div>
+
+      <div class="demo rv" role="figure" aria-label="Exemplo ilustrativo: um assistente ligado ao hub">
+        <div class="demo-head"><span class="title">Um assistente ligado ao hub</span><span class="id">exemplo ilustrativo</span></div>
+        <div class="demo-body">
+          <div>
+            <p class="label">1. A pessoa cria um token na página Tokens de IA e liga o Claude Code</p>
+            <div class="term"><span class="dim">$</span> claude mcp add --transport http aigile-loja \
+    https://hub.exemplo.com/mcp \
+    --header <span class="c">"Authorization: Bearer aigile_…"</span></div>
+          </div>
+          <div>
+            <p class="label">2. Pede, em linguagem comum, e o hub responde com a fonte</p>
+            <div class="chat">
+              <div class="msg me"><span class="from">Bianca</span>Como está o time?</div>
+              <div class="msg ai"><span class="from">Assistente</span>Duas intenções em construção e uma esperando verificação: a I-014, que você construiu. A Marta respondeu a dúvida do prazo ontem.<span class="src">status · resposta de Marta, 07/12</span></div>
+              <div class="msg me"><span class="from">Bianca</span>Aprovo a I-014.</div>
+            </div>
+          </div>
+          <div class="refusal"><svg aria-hidden="true"><use href="#i-x"/></svg><span><b>Recusado pelo hub:</b> O responsável não aprova o próprio trabalho. Outra pessoa precisa aprovar.</span></div>
+        </div>
+        <div class="demo-foot">A recusa vem do servidor, não do assistente: qualquer cliente MCP recebe a mesma.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sunk" aria-labelledby="h-cond">
+    <div class="wrap">
+      <h2 class="h2 rv" id="h-cond">O que o framework pede, e como este hub responde</h2>
+      <p class="intro rv">O Aigile não exige este hub. Ele pede que o lugar do time cumpra cinco condições, descritas no capítulo 10 do livro. Qualquer implementação que cumpra as cinco serve; esta é uma delas.</p>
+      <div class="conds rv">
+        <div class="cond"><span class="n">1</span><h3>É um lugar só</h3><p>Um banco por hub. Cada projeto tem a própria fila, intenções, harness, registros, reuniões, vínculos com o GitHub e auditoria, e nenhum trabalho fica guardado em outra ferramenta.</p></div>
+        <div class="cond"><span class="n">2</span><h3>A IA consulta, de qualquer assistente</h3><p>O hub fala MCP por HTTP em <code>/mcp</code>. Qualquer cliente MCP se liga com o endereço e o token da pessoa (até agora, só o Claude Code foi testado), e as ferramentas devolvem o registro de onde a resposta saiu.</p></div>
+        <div class="cond"><span class="n">3</span><h3>Uma pessoa lê sem a IA</h3><p>A interface web mostra o laço, o histórico, os ritos e a auditoria. Os dados ficam em Postgres comum, que qualquer ferramenta de banco abre.</p></div>
+        <div class="cond"><span class="n">4</span><h3>O próprio lugar cobra as regras</h3><p>Cada chamada roda as ferramentas do kit dentro de uma transação. Quando uma regra falha, o hub recusa, desfaz tudo e registra a recusa na auditoria.</p></div>
+        <div class="cond"><span class="n">5</span><h3>Cada um entra como si mesmo</h3><p>Contas por convite, com senha, Google ou GitHub. O token de IA age em nome de quem o criou, e o cliente só alcança as sete ferramentas do canal dele.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pecas" aria-labelledby="h-parts">
+    <div class="wrap">
+      <h2 class="h2 rv" id="h-parts">As peças e como elas se ligam</h2>
+      <p class="intro rv">O hub é um serviço à parte, fora dos repositórios de código. As pessoas chegam a ele por dois caminhos: o assistente de IA, com um token, e o navegador, com a sessão da conta. Do outro lado ficam o banco e o GitHub, que o hub só lê.</p>
+
+      <div class="hub-grid rv">
+        <div class="hub-col">
+          <div class="actor"><b>Time</b><span>assistente na própria máquina, interface no navegador</span></div>
+          <div class="actor"><b>Cliente</b><span>o assistente dele ou a página Meus pedidos</span></div>
+          <div class="actor"><b>Chat do hub</b><span>o hub chama o modelo; o que grava espera um Permitir</span></div>
+        </div>
+        <div class="conn" aria-hidden="true"><div><i></i>MCP + token</div><div><i></i>sessão</div><div><i></i>agent</div></div>
+        <div class="core">
+          <h3><svg aria-hidden="true"><use href="#i-hub"/></svg>Hub (Nuxt + Nitro)</h3>
+          <ul><li><code>/mcp</code></li><li><code>/mcp/&lt;servidor&gt;</code></li><li><code>/api</code></li><li><code>/api/stream</code></li><li>interface</li><li>roteiros</li></ul>
+          <p>Toda escrita, venha de onde vier, passa por <code>Hub.call</code>: transação, trava do projeto, ferramenta do kit, gravação e auditoria.</p>
+        </div>
+        <div class="conn rev" aria-hidden="true"><div><i></i>SQL</div><div><i></i>lê · webhook</div></div>
+        <div class="hub-col">
+          <div class="actor"><b>Postgres</b><span>ou PGlite, o Postgres embutido, para testar</span></div>
+          <div class="actor"><b>GitHub</b><span>arquivos, commits, pull requests e checagens; o hub nunca escreve</span></div>
+        </div>
+      </div>
+
+      <div class="parts">
+        <div class="panel rv"><h3>O kit</h3><p>A pasta <code>kit/</code> guarda as regras: as ferramentas MCP (<code>tools-*.mjs</code>), os roteiros dos procedimentos e o harness inicial. O hub importa o kit como pacote, sem copiar código, e o kit também roda sozinho, gravando em arquivos.</p></div>
+        <div class="panel rv"><h3>O servidor</h3><p>Nuxt 4 com Nitro, em TypeScript. O núcleo (<code>server/core</code>) não depende do Nuxt e é testado com <code>node --test</code>. As atualizações ao vivo saem por server-sent events, e o hub avisa a interface quando alguém grava.</p></div>
+        <div class="panel rv"><h3>A interface</h3><p>Vue com Nuxt UI, em pt-BR, clara e escura, no computador e no celular. Ela não faz parte do framework: serve para conferir o registro sem a IA e para quem prefere clicar.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mcp" class="sunk" aria-labelledby="h-mcp">
+    <div class="wrap">
+      <h2 class="h2 rv" id="h-mcp">Cinco servidores MCP, um endereço</h2>
+      <p class="intro rv"><code>POST /mcp</code> reúne os servidores que o papel da pessoa alcança: 36 ferramentas e os roteiros para o time, 7 ferramentas para o cliente. Cada servidor também atende sozinho em <code>/mcp/&lt;servidor&gt;</code>, para quem quer ligar só uma parte. O transporte é o Streamable HTTP do MCP, com o token no cabeçalho <code>Authorization</code>.</p>
+      <div class="servers">
+        <div class="server rv">
+          <header><h3>aigile-work</h3><span class="count">11 ferramentas</span><span class="who">time</span></header>
+          <p>As intenções e a fila: criar, editar, mudar de estado, aprovar, reordenar e anexar a spec de interface (links do Figma e protótipos).</p>
+          <ul class="tools"><li>status</li><li>list_intents</li><li>get_intent</li><li>create_intent</li><li>update_intent</li><li>set_status</li><li>approve</li><li>reorder_queue</li><li>attach_design</li><li>list_designs</li><li>remove_design</li></ul>
+        </div>
+        <div class="server rv">
+          <header><h3>aigile-memory</h3><span class="count">11 ferramentas</span><span class="who">time</span></header>
+          <p>A memória do time: decisões, dúvidas, busca no histórico, o harness e as reuniões fora dos ritos, com as pendências que saem delas.</p>
+          <ul class="tools"><li>record_decision</li><li>open_question</li><li>answer_question</li><li>search</li><li>timeline</li><li>get_harness</li><li>record_meeting</li><li>add_meeting_outputs</li><li>list_meetings</li><li>get_meeting</li><li>close_action</li></ul>
+        </div>
+        <div class="server rv">
+          <header><h3>aigile-rituals</h3><span class="count">7 ferramentas</span><span class="who">time</span></header>
+          <p>Os três ritos: o check-in diário, a Conversa com o cliente e a Revisão do harness, com os dados que cada um precisa.</p>
+          <ul class="tools"><li>checkin</li><li>team_digest</li><li>client_brief</li><li>record_client_conversation</li><li>harness_review_data</li><li>update_harness</li><li>record_harness_change</li></ul>
+        </div>
+        <div class="server rv">
+          <header><h3>aigile-repo</h3><span class="count">6 ferramentas</span><span class="who">time</span></header>
+          <p>Leitura do GitHub. Só <code>collect_evidence</code> grava, e grava no hub: o pull request e as checagens entram na evidência da intenção.</p>
+          <ul class="tools"><li>repositories</li><li>intent_code</li><li>collect_evidence</li><li>repo_activity</li><li>read_file</li><li>search_code</li></ul>
+        </div>
+        <div class="server wide rv">
+          <header><h3>aigile-client</h3><span class="count">7 ferramentas</span><span class="who client">cliente</span></header>
+          <p>O canal do cliente, em linguagem de negócio. Ele vê o texto dos pedidos dele e as trocas dele com o time; não vê check-ins, decisões internas nem o harness, e não muda a ordem da fila.</p>
+          <ul class="tools"><li>my_panel</li><li>answer</li><li>confirm_request</li><li>accept_delivery</li><li>reject_delivery</li><li>new_request</li><li>search_my_history</li></ul>
+        </div>
+      </div>
+
+      <div class="tbl rv">
+        <div class="tbl-scroll" tabindex="0" role="region" aria-label="Roteiros do hub">
+          <table>
+            <thead><tr><th scope="col">Roteiro</th><th scope="col">Para quê</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>status</code></th><td>A visão do trabalho e as perguntas sobre o histórico</td></tr>
+              <tr><th scope="row"><code>checkin</code></th><td>O check-in diário da pessoa</td></tr>
+              <tr><th scope="row"><code>intent</code></th><td>Transformar um pedido em intenção</td></tr>
+              <tr><th scope="row"><code>build</code></th><td>Construir uma intenção, do ramo ao pull request</td></tr>
+              <tr><th scope="row"><code>verify</code></th><td>Verificar uma mudança e registrar a aprovação humana</td></tr>
+              <tr><th scope="row"><code>client</code></th><td>Preparar e registrar a Conversa com o cliente</td></tr>
+              <tr><th scope="row"><code>harness</code></th><td>Preparar e registrar a Revisão do harness</td></tr>
+              <tr><th scope="row"><code>meeting</code></th><td>Registrar uma reunião fora dos ritos e o que saiu dela</td></tr>
+              <tr><th scope="row"><code>builder</code></th><td>Papel de agente: quem constrói</td></tr>
+              <tr><th scope="row"><code>verifier</code></th><td>Papel de agente: quem verifica</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="cap">Os dez roteiros chegam ao assistente de dois jeitos: como prompts do MCP, que alguns assistentes mostram como comandos, e pela ferramenta <code>playbook</code>, que todo assistente consegue chamar. Mudar um procedimento é editar um arquivo em <code>kit/hub/playbooks/</code>; a mudança vale para todo o time, seja qual for o assistente de cada um.</p>
+      </div>
+
+      <div class="two" style="margin-top:72px">
+        <div>
+          <h2 class="h2 rv" style="font-size:clamp(26px,2.8vw,34px)">O que o hub recusa</h2>
+          <ul class="rules">
+            <li class="rv"><svg aria-hidden="true"><use href="#i-x"/></svg><span>Intenção pronta com dúvida aberta ou com menos de dois exemplos de aceite.</span></li>
+            <li class="rv"><svg aria-hidden="true"><use href="#i-x"/></svg><span>Item novo em construção quando há uma verificação que a pessoa pode fazer, a menos que ela registre o motivo.</span></li>
+            <li class="rv"><svg aria-hidden="true"><use href="#i-x"/></svg><span>Passar para verificação sem evidência.</span></li>
+            <li class="rv"><svg aria-hidden="true"><use href="#i-x"/></svg><span>Aprovação pelo próprio responsável.</span></li>
+            <li class="rv"><svg aria-hidden="true"><use href="#i-x"/></svg><span>Aceite do cliente sem a aprovação do time, ou por quem não pediu o item.</span></li>
+            <li class="rv"><svg aria-hidden="true"><use href="#i-x"/></svg><span>Mudar um exemplo de aceite durante a construção sem dizer por quê.</span></li>
+            <li class="rv"><svg aria-hidden="true"><use href="#i-x"/></svg><span>Decisão de reunião atribuída a quem não estava, ou com um trecho que não aparece na transcrição.</span></li>
+            <li class="rv"><svg aria-hidden="true"><use href="#i-x"/></svg><span>Qualquer registro em nome de outra pessoa.</span></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="h2 rv" style="font-size:clamp(26px,2.8vw,34px)">Ligar um assistente</h2>
+          <p class="prose rv" style="margin-top:20px">Na página <b>Tokens de IA</b>, com o projeto aberto, a pessoa cria um token. Ele aparece uma vez, vale para aquele projeto e age com o acesso que ela tem ali hoje. A página já entrega o comando do Claude Code e o JSON para Cursor, Claude Desktop e outros clientes:</p>
+          <div class="code rv" style="margin-top:18px"><div class="term">{ "mcpServers": { "aigile-loja": {
+  "type": "http",
+  "url": "https://hub.exemplo.com/mcp",
+  "headers": { "Authorization": "Bearer aigile_…" }
+} } }</div></div>
+          <p class="prose rv" style="margin-top:18px">Sair do projeto ou ter a conta desativada desliga o token na hora. Aplicativos que só aceitam servidores MCP com login por OAuth não se ligam ao hub hoje, porque ele autentica por token no cabeçalho.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contas" aria-labelledby="h-acc">
+    <div class="wrap">
+      <h2 class="h2 rv" id="h-acc">Contas, papéis e responsabilidades</h2>
+      <p class="intro rv">A conta é uma só no hub. O que ela pode fazer é decidido em cada projeto: a mesma pessoa pode ser do time em um projeto e cliente em outro.</p>
+      <div class="two" style="margin-top:48px">
+        <div>
+          <h3 class="rv" style="font-size:19px">Como as contas nascem</h3>
+          <ol class="adopt">
+            <li class="rv"><span>A <b>primeira visita</b> a um hub novo cria a conta de quem vai administrá-lo. Com <code>AIGILE_SETUP_TOKEN</code> definido, ela pede o código de instalação, para que ninguém tome um hub recém-aberto na internet. O instalador sempre define um.</span></li>
+            <li class="rv"><span>Quem administra <b>cadastra o projeto</b>: nome e repositórios do GitHub.</span></li>
+            <li class="rv"><span>Quem gerencia o projeto <b>convida</b> informando e-mail, acesso (time ou cliente) e função. O convite é um link que vale sete dias e uma vez. O hub não envia e-mail: o link vai pelo canal que o time já usa.</span></li>
+            <li class="rv"><span>Quem abre o link escolhe o <b>nome</b> com que aparece nos registros e uma senha de pelo menos dez caracteres, ou entra com Google. O nome não muda depois, porque é ele que identifica a pessoa no histórico.</span></li>
+            <li class="rv"><span>Cada pessoa cria o próprio <b>token de IA</b> e liga o assistente da sua máquina.</span></li>
+          </ol>
+          <p class="must rv">Por padrão, só entra quem foi convidado. <code>AIGILE_SIGNUP=open</code> deixa qualquer pessoa criar conta, mas a conta não alcança nenhum projeto até alguém a colocar em um. Contas Google de domínios listados em <code>AIGILE_ALLOWED_DOMAINS</code> entram sem convite.</p>
+        </div>
+        <div>
+          <h3 class="rv" style="font-size:19px">Quem responde pelo quê</h3>
+          <div class="tbl rv">
+            <div class="tbl-scroll" tabindex="0" role="region" aria-label="Papéis no hub">
+              <table>
+                <thead><tr><th scope="col">Papel</th><th scope="col">Responsabilidade</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Quem administra o hub</th><td>Cadastra projetos, vê todas as contas, desativa uma conta e gera link de nova senha. O hub sempre mantém ao menos uma conta ativa nesse papel.</td></tr>
+                  <tr><th scope="row">Quem gerencia o projeto</th><td>Altera nome, repositórios e pessoas, faz os convites e gera o segredo do webhook do projeto.</td></tr>
+                  <tr><th scope="row">Dono da intenção</th><td>Mantém a fila em ordem de valor, confirma cada intenção com o cliente e faz a triagem do que chega pelo canal.</td></tr>
+                  <tr><th scope="row">Construtor</th><td>Dirige os agentes e responde por tudo o que eles produzem em seu nome. Verifica o trabalho dos outros.</td></tr>
+                  <tr><th scope="row">Guardião do harness</th><td>Tarefa que roda no time: mantém o harness curto e atual e conduz a revisão semanal. Não distribui trabalho.</td></tr>
+                  <tr><th scope="row">Cliente</th><td>Responde dúvidas, confirma exemplos, aceita ou recusa entregas e faz pedidos. Não vê o histórico interno.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="prose rv" style="margin-top:20px;font-size:15.5px">Esqueceu a senha? Quem administra gera um link que vale 24 horas e uma vez, e usá-lo encerra as outras sessões. Depois de oito senhas erradas para o mesmo e-mail vindas do mesmo endereço, o hub para de conferir por quinze minutos. O Google nunca assume uma conta que tem senha: quem quer usar os dois conecta o Google depois, na página Minha conta.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dados" class="sunk" aria-labelledby="h-data">
+    <div class="wrap">
+      <h2 class="h2 rv" id="h-data">Onde os dados ficam</h2>
+      <p class="intro rv">Postgres, acessado com Drizzle ORM e o driver <code>postgres</code>. Sem <code>DATABASE_URL</code>, o hub usa o PGlite, um Postgres embutido que grava numa pasta: basta para experimentar ou para um time pequeno. As migrações rodam na partida.</p>
+      <div class="data">
+        <div class="groups">
+          <div class="group rv"><h3>Contas e acesso</h3><p>Quem existe, em quais projetos e com que papel. Senhas com scrypt e sal por conta; sessões, tokens e links de convite guardados só como hash SHA-256.</p><ul class="tools"><li>people</li><li>projects</li><li>memberships</li><li>invites</li><li>sessions</li><li>api_tokens</li></ul></div>
+          <div class="group rv"><h3>Trabalho</h3><p>Cada intenção alterada ganha uma versão nova, e o harness também. A fila guarda a ordem.</p><ul class="tools"><li>intents</li><li>intent_versions</li><li>queue</li><li>harness_versions</li></ul></div>
+          <div class="group rv"><h3>Histórico e auditoria</h3><p>Os registros do time (decisões, dúvidas, check-ins, reuniões, aceites) e cada chamada de ferramenta, entrada e webhook, aceita ou recusada, com quem e por qual canal.</p><ul class="tools"><li>events</li><li>audit</li></ul></div>
+          <div class="group rv"><h3>GitHub e assistente</h3><p>Entregas de webhook, a ligação entre código e intenção, e as conversas do chat do hub.</p><ul class="tools"><li>github_deliveries</li><li>github_links</li><li>agent_conversations</li><li>agent_messages</li></ul></div>
+        </div>
+        <div>
+          <div class="panel rv">
+            <h3>Um histórico que a aplicação não reescreve</h3>
+            <p>Registros, auditoria e versões só aceitam inclusão: um gatilho no banco recusa <code>UPDATE</code>, <code>DELETE</code> e <code>TRUNCATE</code>. Mesmo um erro no código do hub não apaga o que foi dito.</p>
+          </div>
+          <div class="panel rv" style="margin-top:16px">
+            <h3>Projetos isolados</h3>
+            <p>Toda tabela de trabalho tem a coluna <code>project_id</code>, e cada pedido cria o objeto do hub para um projeto só. Uma pessoa de um projeto não lê nada de outro, pela interface ou pelo MCP.</p>
+          </div>
+          <div class="panel rv" style="margin-top:16px">
+            <h3>Cópia de segurança</h3>
+            <p>É a do Postgres. Com o Docker Compose do hub:</p>
+            <div class="code" style="margin-top:12px"><div class="term">docker compose -f hub/docker-compose.yml exec -T db \
+  pg_dump -U aigile aigile_hub &gt; hub-backup.sql</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="por-dentro" aria-labelledby="h-in">
+    <div class="wrap">
+      <h2 class="h2 rv" id="h-in">Por dentro de uma chamada</h2>
+      <p class="intro rv">O caminho é o mesmo para uma chamada do assistente, um clique na interface, uma mensagem do chat do hub ou um teste. Por isso todos recebem a mesma recusa.</p>
+      <div class="inside">
+        <ol class="flow">
+          <li class="rv"><span>O pedido chega com um token (MCP) ou uma sessão (navegador). O hub descobre a pessoa e o projeto, e confere o vínculo entre os dois.</span></li>
+          <li class="rv"><span>Abre uma transação e pega a trava daquele projeto (<code>pg_advisory_xact_lock</code>). Dois projetos gravam ao mesmo tempo; duas chamadas no mesmo projeto, uma de cada vez.</span></li>
+          <li class="rv"><span>Carrega o estado do projeto num objeto com a mesma interface do <code>Store</code> do kit e roda a ferramenta do kit, sem mudança.</span></li>
+          <li class="rv"><span>Se a ferramenta aceita, grava o que mudou: uma versão de cada intenção alterada, a fila, o harness e os registros novos. Se recusa, a transação é desfeita.</span></li>
+          <li class="rv"><span>A chamada entra na auditoria, aceita ou recusada. Campos com <code>token</code>, <code>secret</code> ou <code>password</code> no nome ficam de fora.</span></li>
+          <li class="rv"><span>Quem está com o projeto aberto recebe um aviso por <code>GET /api/stream</code> e a interface lê os dados de novo, com as mesmas permissões.</span></li>
+        </ol>
+        <div class="rv">
+          <div class="term">hub/
+  server/core/        <span class="dim"># sem Nuxt; testado com node --test</span>
+    schema.ts         <span class="dim"># tabelas (Drizzle)</span>
+    migrations.ts     <span class="dim"># SQL e gatilhos de só-inclusão</span>
+    db.ts             <span class="dim"># postgres-js ou PGlite</span>
+    memory-store.ts   <span class="dim"># o Store do kit sobre o banco</span>
+    hub.ts            <span class="dim"># papéis, servidores, call()</span>
+    auth.ts           <span class="dim"># contas, convites, tokens</span>
+    projects.ts       <span class="dim"># cadastro de projetos</span>
+    bus.ts            <span class="dim"># avisos em tempo real</span>
+    github-webhook.ts <span class="dim"># entregas e vínculos</span>
+    seed.ts           <span class="dim"># importa um hub em arquivos</span>
+  server/routes/      <span class="dim"># /mcp, /mcp/&lt;servidor&gt;, /health</span>
+  server/api/         <span class="dim"># contas, projetos, estado, stream</span>
+  app/                <span class="dim"># interface (Vue, Nuxt UI)</span>
+kit/
+  hub/lib/tools-*.mjs <span class="dim"># as regras: ferramentas MCP</span>
+  hub/playbooks/      <span class="dim"># os dez roteiros</span>
+  connect/            <span class="dim"># configs de cada assistente</span>
+  repo/AGENTS.md      <span class="dim"># regras para cada repositório</span></div>
+          <p class="prose" style="margin-top:16px;font-size:15px">Carregar o estado inteiro a cada chamada é simples e basta para um time. Com dezenas de milhares de registros, valeria carregar só o que cada ferramenta usa. O aviso ao vivo sai do processo do hub; várias réplicas atrás de um balanceador pediriam trocar o barramento por <code>LISTEN/NOTIFY</code> do Postgres.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="instalar" class="sunk" aria-labelledby="h-inst">
+    <div class="wrap">
+      <h2 class="h2 rv" id="h-inst">Clonar e pôr no ar</h2>
+      <p class="intro rv">O código está num repositório público. O hub e o kit ficam juntos, num workspace pnpm, porque o hub importa as regras do kit.</p>
+      <div class="code clone rv"><div class="term">git clone https://github.com/joao2end/aigile-hub.git
+cd aigile-hub</div></div>
+
+      <div class="paths">
+        <div class="path rv">
+          <h3>Na sua máquina</h3>
+          <p class="for">Para conhecer, em um minuto</p>
+          <p>Precisa de Node 22 e pnpm. Sobe o hub com a semana de exemplo do kit, Postgres embutido e login escolhendo uma pessoa, só nesta máquina.</p>
+          <div class="code"><div class="term">pnpm install
+pnpm --dir hub demo</div></div>
+          <p>Abra <code>http://127.0.0.1:3100</code>. Com <code>--fresh</code>, os dados voltam ao começo. Com <code>--empty</code>, abre um hub como recém-instalado, que pede a conta de quem administra.</p>
+        </div>
+        <div class="path rv">
+          <h3>Num servidor com Docker</h3>
+          <p class="for">Para um time</p>
+          <p>O instalador cria <code>hub/.env</code> com a senha do Postgres e o código de instalação, constrói a imagem, sobe o hub com o Postgres e mostra o endereço e o código no fim.</p>
+          <div class="code"><div class="term">sh hub/install.sh hub.exemplo.com</div></div>
+          <p>Com um domínio, o Caddy pede o certificado HTTPS sozinho: o domínio precisa apontar para a máquina e as portas 80 e 443 precisam estar livres. Sem argumento, atende só em <code>localhost:3000</code>; com <code>--lan</code>, na rede local. No Windows: <code>hub\install.ps1 -Domain hub.exemplo.com</code>. Rodar de novo atualiza e mantém os dados.</p>
+        </div>
+        <div class="path rv">
+          <h3>Numa plataforma de contêineres</h3>
+          <p class="for">Dokploy, Coolify ou parecidas</p>
+          <p>Aponte a plataforma para o repositório com o Dockerfile <code>hub/Dockerfile</code>, contexto na raiz e porta 3000. Sem banco externo, monte um volume em <code>/data</code>.</p>
+          <div class="code"><div class="term">docker build -f hub/Dockerfile -t aigile-hub .
+docker run -d -p 3000:3000 \
+  -v aigile-data:/data aigile-hub</div></div>
+          <p>Defina ao menos <code>AIGILE_PUBLIC_URL</code> e <code>AIGILE_SETUP_TOKEN</code>, e <code>DATABASE_URL</code> se houver um Postgres. A demonstração deste endereço roda assim, num Dokploy.</p>
+        </div>
+      </div>
+
+      <div class="tbl rv" style="margin-top:40px">
+        <div class="tbl-scroll" tabindex="0" role="region" aria-label="Variáveis de ambiente principais">
+          <table>
+            <thead><tr><th scope="col">Variável</th><th scope="col">Para quê</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>AIGILE_PUBLIC_URL</code></th><td>O endereço que as pessoas usam. Links de convite, retornos do Google e do GitHub e o endereço do webhook saem dele.</td></tr>
+              <tr><th scope="row"><code>AIGILE_SETUP_TOKEN</code></th><td>Código pedido para criar a primeira conta, a de quem administra.</td></tr>
+              <tr><th scope="row"><code>DATABASE_URL</code></th><td>Postgres. Sem ela, PGlite em <code>AIGILE_PGLITE_DIR</code> (na imagem, <code>/data/pglite</code>).</td></tr>
+              <tr><th scope="row"><code>AIGILE_SIGNUP</code></th><td><code>invite</code> (padrão) ou <code>open</code>.</td></tr>
+              <tr><th scope="row"><code>GITHUB_TOKEN</code></th><td>Leitura dos repositórios, inclusive privados. Só leitura.</td></tr>
+              <tr><th scope="row"><code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code></th><td>Entrar com Google. Redirecionamento: <code>&lt;hub&gt;/api/auth/google/callback</code>.</td></tr>
+              <tr><th scope="row"><code>NUXT_GITHUB_CLIENT_ID</code>, <code>NUXT_GITHUB_CLIENT_SECRET</code></th><td>Entrar com GitHub. Retorno: <code>&lt;hub&gt;/api/auth/github/callback</code>.</td></tr>
+              <tr><th scope="row"><code>ANTHROPIC_API_KEY</code>, <code>AIGILE_AGENT_*</code></th><td>Provedores do chat do hub: Claude pela API, o Claude Code da máquina ou uma API compatível com a da OpenAI.</td></tr>
+              <tr><th scope="row"><code>FIGMA_ACCESS_TOKEN</code></th><td>Opcional: nome e miniatura dos frames do Figma anexados como spec de interface.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="cap">Nenhuma variável é obrigatória para o hub subir. A lista completa está em <code>hub/.env.example</code> e no README do hub. Depois da primeira conta, projetos, pessoas e webhooks são cadastrados na interface, sem reiniciar o servidor.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="seu-hub" aria-labelledby="h-own">
+    <div class="wrap">
+      <h2 class="h2 rv" id="h-own">Usar este, adaptar ou montar o seu</h2>
+      <p class="intro rv">O que importa para o Aigile são as cinco condições, não este código. Há três caminhos razoáveis, do mais curto ao mais livre.</p>
+      <div class="own">
+        <div class="panel rv"><h3>Usar como está</h3><p>Instale com o Docker, cadastre o projeto, convide o time e o cliente e ligue os assistentes. Os procedimentos mudam editando os roteiros, sem tocar no código.</p><p class="tag">Pede: um servidor com Docker</p></div>
+        <div class="panel rv"><h3>Adaptar este hub</h3><p>Troque a interface, o login ou o banco mantendo as ferramentas do kit. Basta que a sua camada entregue ao kit um objeto com a interface <code>Store</code>, como faz <code>memory-store.ts</code>, e rode cada chamada numa transação.</p><p class="tag">Pede: TypeScript e Postgres</p></div>
+        <div class="panel rv"><h3>Montar outro do zero</h3><p>Em outra linguagem ou dentro de uma ferramenta que a empresa já usa. O hub do kit (<code>node kit/hub/server.mjs http</code>), sem dependências e gravando em arquivos de texto, é o ponto de partida mais fácil de ler.</p><p class="tag">Pede: cumprir as cinco condições</p></div>
+      </div>
+      <div class="caveat rv">
+        <svg aria-hidden="true"><use href="#i-alert"/></svg>
+        <div>
+          <h3>O que foi testado e o que ainda não foi</h3>
+          <p>Os testes automatizados cobrem o laço completo com as regras do kit, as recusas sem gravação, o histórico de só-inclusão, contas, convites, tokens, o isolamento entre projetos, webhooks simulados e o servidor de produção pelo HTTP. O instalador foi executado do zero. Ainda não foram feitos o login com um OAuth real do Google ou do GitHub, webhooks enviados pelo próprio GitHub, a leitura de um repositório privado, o instalador do Windows (só a sintaxe), a extração das saídas de uma reunião por um modelo e, principalmente, o uso por um time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" aria-labelledby="h-close">
+    <div class="wrap">
+      <div>
+        <h2 id="h-close">Entre no hub de demonstração</h2>
+        <p>Escolha uma pessoa de um time fictício, do time ou o cliente, e use o hub como ela usaria: o laço, os ritos, o histórico, as ferramentas e os tokens de IA. Os dados são de exemplo e voltam ao estado inicial todo dia.</p>
+      </div>
+      <div class="ctas">
+        <a class="btn btn-primary" href="/">Testar o hub <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="https://github.com/joao2end/aigile-hub">Código no GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Hub Aigile · uma sugestão de implementação do framework Aigile.</span>
+    <nav aria-label="Links"><a href="https://aigile.2-end.online">O framework</a><a href="https://github.com/joao2end/aigile-hub">Repositório</a><a href="#top">Voltar ao topo</a></nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var top = document.getElementById('top');
+  var onScroll = function () { top.classList.toggle('scrolled', window.scrollY > 8); };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  var els = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    els.forEach(function (el) { io.observe(el); });
+  } else {
+    els.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  // Copy buttons on command blocks
+  if (navigator.clipboard) {
+    document.querySelectorAll('.code').forEach(function (box) {
+      var term = box.querySelector('.term');
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'copy'; b.textContent = 'Copiar';
+      b.setAttribute('aria-label', 'Copiar comando');
+      b.addEventListener('click', function () {
+        navigator.clipboard.writeText(term.textContent.replace(/\s+#.*$/gm, '')).then(function () {
+          b.textContent = 'Copiado';
+          setTimeout(function () { b.textContent = 'Copiar'; }, 1600);
+        });
+      });
+      box.appendChild(b);
+    });
+  }
+})();
+</script>
+</body>
+</html>

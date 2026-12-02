@@ -1,0 +1,11 @@
+{
+  "name": "Nome do projeto",
+  "repositories": [
+    { "id": "app", "github": "dono/repositorio", "branch": "main" }
+  ],
+  "people": [
+    { "name": "Aline", "role": "team", "function": "Dono da intenção", "github": "login-da-aline" },
+    { "name": "Bianca", "role": "team", "function": "Construtor · Guardião do harness", "github": "login-da-bianca" },
+    { "name": "Marta", "role": "client", "function": "Cliente", "github": "login-da-marta" }
+  ]
+}

@@ -1,0 +1,2 @@
+{"id":"2026-12-01-pedro-1","at":"2026-12-01T09:00:00.000Z","type":"checkin","by":"Pedro","did":"verifiquei \"Criar tarefa\"","next":"verificar \"Concluir tarefa\"","blockers":[]}
+{"id":"2026-12-01-pedro-2","at":"2026-12-01T11:51:00.000Z","type":"approval","by":"Pedro","intent":"I-002","owner":"Eduardo","risk":"low"}

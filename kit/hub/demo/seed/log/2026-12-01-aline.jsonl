@@ -1,0 +1,2 @@
+{"id":"2026-12-01-aline-1","at":"2026-12-01T08:30:00.000Z","type":"decision","by":"Aline","title":"I-004 descartada","decision":"Não será feita","why":"O valor não justifica o custo: o Jorge só precisa das tarefas no computador do balcão.","intent":"I-004"}
+{"id":"2026-12-01-aline-2","at":"2026-12-01T09:00:00.000Z","type":"checkin","by":"Aline","did":"mantive a fila e as intenções em dia","next":"confirmar as próximas intenções com o cliente","blockers":[]}

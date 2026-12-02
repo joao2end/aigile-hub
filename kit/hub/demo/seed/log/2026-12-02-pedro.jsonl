@@ -1,0 +1,2 @@
+{"id":"2026-12-02-pedro-1","at":"2026-12-02T09:00:00.000Z","type":"checkin","by":"Pedro","did":"verifiquei \"Concluir tarefa\"","next":"verificar \"Editar tarefa\"; corrigir \"Editar tarefa\"; verificar \"Reordenar tarefas arrastando\"","blockers":[]}
+{"id":"2026-12-02-pedro-2","at":"2026-12-02T11:15:00.000Z","type":"decision","by":"Pedro","title":"I-003 voltou para construção","decision":"Achado na verificação","why":"1 problema encontrado na verificação","intent":"I-003"}

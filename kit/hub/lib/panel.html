@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do hub Aigile</title>
+<style>
+:root {
+  --bg: #f7f7f5; --surface: #ffffff; --ink: #161615; --ink2: #55544f; --muted: #8b8a83; --line: #e2e1dc;
+  --accent: #2a6fd6; --accent-soft: #e5eefc; --ok: #1d8a5c; --ok-soft: #dff3ea; --warn: #b76a00; --warn-soft: #fbeedb;
+  --bad: #c2412b; --bad-soft: #fbe5e0; --idle: #ecebe7;
+  --radius: 10px; --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413; --surface: #1d1d1b; --ink: #ecebe6; --ink2: #b3b1a9; --muted: #85837b; --line: #34332f;
+    --accent: #6fa3f0; --accent-soft: #1f2c42; --ok: #4fc08d; --ok-soft: #173327; --warn: #e3a64a; --warn-soft: #3a2c15;
+    --bad: #ec7a64; --bad-soft: #3d1f19; --idle: #2a2a27;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--font); }
+header { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 20px; max-width: 1200px; margin: 0 auto; }
+.bar h1 { font-size: 16px; margin: 0 12px 0 0; font-weight: 600; }
+.bar .grow { flex: 1; }
+.bar label { color: var(--ink2); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+select, input, textarea, button { font: inherit; color: inherit; }
+select, input[type=text], input[type=password], textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+textarea { width: 100%; min-height: 64px; resize: vertical; }
+button { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .tab:focus-visible, .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+nav { display: flex; gap: 4px; padding: 0 20px; max-width: 1200px; margin: 0 auto; overflow-x: auto; }
+.tab { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 8px 12px; color: var(--ink2); white-space: nowrap; }
+.tab[aria-selected=true] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+main { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.note { background: var(--accent-soft); border-radius: var(--radius); padding: 10px 14px; color: var(--ink2); margin-bottom: 18px; font-size: 13px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+.card h2 { font-size: 14px; margin: 0 0 10px; font-weight: 600; }
+.card h3 { font-size: 13px; margin: 14px 0 6px; color: var(--ink2); font-weight: 600; }
+.muted { color: var(--muted); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .bar, nav, main { padding-left: 16px; padding-right: 16px; } }
+.row { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 6px; border-top: 1px solid var(--line); cursor: pointer; }
+.row:first-of-type { border-top: 0; }
+.row:hover { background: var(--bg); }
+.row .id { font-family: var(--mono); color: var(--ink2); font-size: 12px; }
+.row .title { font-weight: 500; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.chip { font-size: 11px; padding: 1px 8px; border-radius: 99px; background: var(--idle); color: var(--ink2); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.loop { display: flex; gap: 3px; }
+.loop span { width: 64px; text-align: center; font-size: 11px; padding: 2px 0; border-radius: 4px; background: var(--idle); color: var(--muted); }
+.loop span.done { background: var(--ok-soft); color: var(--ok); }
+.loop span.now { background: var(--accent); color: #fff; font-weight: 600; }
+@media (max-width: 600px) { .row { grid-template-columns: 1fr; } .loop span { width: auto; flex: 1; } }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.kpi b { display: block; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi span { color: var(--ink2); font-size: 12px; }
+pre { white-space: pre-wrap; word-break: break-word; font: 12.5px/1.55 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0; }
+pre.refused { border-color: var(--bad); background: var(--bad-soft); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+th { color: var(--ink2); font-weight: 600; border-top: 0; }
+.tablewrap { overflow-x: auto; }
+.day { font-weight: 600; margin: 16px 0 6px; }
+.ev { display: grid; grid-template-columns: 48px 110px minmax(0, 1fr); gap: 10px; padding: 5px 0; border-top: 1px dashed var(--line); font-size: 13px; }
+.ev .t { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ev .who { color: var(--ink2); }
+.ev .src { color: var(--muted); font-size: 11px; font-family: var(--mono); }
+@media (max-width: 600px) { .ev { grid-template-columns: 44px minmax(0, 1fr); } .ev .who { grid-column: 2; } .ev > div:last-child { grid-column: 1 / -1; } }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); width: min(760px, calc(100vw - 32px)); max-height: 86vh; padding: 0; }
+dialog::backdrop { background: rgb(0 0 0 / .35); }
+dialog .head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); }
+dialog .body { padding: 14px 16px; }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 12px; color: var(--ink2); margin-bottom: 3px; }
+.field .hint { font-size: 11px; color: var(--muted); }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+svg text { fill: var(--ink2); font: 11px var(--font); }
+.empty { color: var(--muted); padding: 8px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1 id="hubName">Hub Aigile</h1>
+    <label>Você é <select id="who" aria-label="Pessoa"></select></label>
+    <label id="tokenBox" hidden>Token <input id="token" type="password" placeholder="aigile_…" size="22"></label>
+    <span class="grow"></span>
+    <span id="clock" class="muted"></span>
+    <button id="nextDay" hidden title="Só na demonstração: o relógio do hub vai para as 9h do próximo dia útil">Próximo dia útil</button>
+    <button id="refresh">Atualizar</button>
+  </div>
+  <nav role="tablist">
+    <button class="tab" role="tab" data-view="loop" aria-selected="true">Laço</button>
+    <button class="tab" role="tab" data-view="timeline">Linha do tempo</button>
+    <button class="tab" role="tab" data-view="rites">Ritos</button>
+    <button class="tab" role="tab" data-view="flow">Fluxo</button>
+    <button class="tab" role="tab" data-view="act">Agir</button>
+  </nav>
+</header>
+<main>
+  <div class="note">Este painel serve para estudar a dinâmica do Aigile. Ele não faz parte do framework: no Aigile ninguém atualiza quadro, as pessoas perguntam à IA. A tela só lê o hub. Em <b>Agir</b>, você chama as mesmas ferramentas que um assistente de IA chamaria, com a identidade escolhida, e o hub aplica as regras.</div>
+  <section id="view"></section>
+</main>
+<dialog id="detail"><div class="head"><b id="detailTitle"></b><button id="closeDetail">Fechar</button></div><div class="body" id="detailBody"></div></dialog>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
+
+let state = null;
+let demo = null;
+let view = 'loop';
+let tools = [];
+let filters = { type: '', person: '' };
+
+const STAGES = ['Intenção', 'Construção', 'Evidência', 'Aceite'];
+const STAGE_OF = { draft: 0, ready: 0, building: 1, verifying: 2, accepted: 3 };
+const STATUS_TEXT = { draft: 'rascunho', ready: 'pronta para construir', building: 'em construção', verifying: 'esperando verificação', accepted: 'aceita', dropped: 'descartada' };
+const TYPE_TEXT = { checkin: 'check-in', decision: 'decisão', question: 'dúvida', answer: 'resposta', approval: 'aprovação', intent_created: 'pedido', client_conversation: 'Conversa com o cliente', client_confirmation: 'confirmação do cliente', client_decision: 'aceite ou recusa', harness_change: 'mudança no harness' };
+
+function person() {
+  if (demo) return demo.people.find((p) => p.name === $('#who').value) ?? demo.people[0];
+  return { name: 'você', role: 'team', token: $('#token').value.trim() };
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { Authorization: `Bearer ${person().token}`, ...(opts.headers ?? {}) } });
+  if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+  return res.json();
+}
+let rpcId = 0;
+async function rpc(method, params, who = person()) {
+  const res = await fetch('/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', Authorization: `Bearer ${who.token}` }, body: JSON.stringify({ jsonrpc: '2.0', id: ++rpcId, method, params }) });
+  if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+  const out = await res.json();
+  if (out.error) throw new Error(out.error.message);
+  return out.result;
+}
+
+// A team token reads the hub; a client sees only the channel, so the panel reads with a team token.
+function reader() { return person().role === 'team' ? person() : demo?.people.find((p) => p.role === 'team'); }
+
+async function load() {
+  const who = reader();
+  if (!who?.token) { $('#view').innerHTML = '<div class="card">Informe o token de uma pessoa do time para ler o hub.</div>'; return; }
+  try {
+    const res = await fetch('/painel/estado', { headers: { Authorization: `Bearer ${who.token}` } });
+    if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+    state = await res.json();
+  } catch (err) { $('#view').innerHTML = `<div class="card"><pre class="refused">${esc(err.message)}</pre></div>`; return; }
+  $('#hubName').textContent = state.name;
+  const d = new Date(state.now);
+  $('#clock').textContent = `Hoje no hub: ${d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}, ${d.toISOString().slice(11, 16)}`;
+  try { tools = (await rpc('tools/list', {})).tools; } catch { tools = []; }
+  render();
+}
+
+function render() {
+  if (!state) return;
+  for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t.dataset.view === view));
+  $('#view').innerHTML = ({ loop: renderLoop, timeline: renderTimeline, rites: renderRites, flow: renderFlow, act: renderAct })[view]();
+  if (view === 'act') wireAct();
+  for (const r of document.querySelectorAll('[data-intent]')) {
+    r.addEventListener('click', () => openIntent(r.dataset.intent));
+    r.addEventListener('keydown', (e) => { if (e.key === 'Enter') openIntent(r.dataset.intent); });
+  }
+}
+
+// ---------- Laço ----------
+
+function loopStrip(i) {
+  if (i.status === 'dropped') return '<div class="loop"><span>descartada</span></div>';
+  const at = STAGE_OF[i.status];
+  return `<div class="loop" aria-label="${esc(STATUS_TEXT[i.status])}">${STAGES.map((s, n) => `<span class="${n < at || (n === at && i.status === 'accepted') ? 'done' : n === at ? 'now' : ''}">${s}</span>`).join('')}</div>`;
+}
+function chips(i) {
+  const q = state.openQuestions.filter((x) => x.intent === i.id).length;
+  const label = i.status === 'verifying' && i.approved_by ? 'esperando aceite do cliente' : STATUS_TEXT[i.status] ?? i.status;
+  const out = [`<span class="chip">${esc(label)}</span>`];
+  if (i.requested_by) out.push(`<span class="chip">pedido por ${esc(i.requested_by)}</span>`);
+  if (i.owner) out.push(`<span class="chip">responsável ${esc(i.owner)}</span>`);
+  if (i.approved_by) out.push(`<span class="chip ok">aprovada por ${esc(i.approved_by)}</span>`);
+  if (i.status === 'verifying' && !i.approved_by) out.push('<span class="chip warn">falta verificação de outra pessoa</span>');
+  if (i.risk && i.risk !== 'low') out.push(`<span class="chip ${i.risk === 'high' ? 'bad' : 'warn'}">risco ${i.risk === 'high' ? 'alto' : 'médio'}</span>`);
+  if (Number(i.reopened) > 0) out.push(`<span class="chip bad">recusada ${i.reopened}×</span>`);
+  if (q) out.push(`<span class="chip warn">${q} dúvida(s) aberta(s)</span>`);
+  return out.join('');
+}
+function row(i) {
+  return `<div class="row" tabindex="0" data-intent="${esc(i.id)}"><span class="id">${esc(i.id)}</span><div><div class="title">${esc(i.title)}</div><div class="meta">${chips(i)}</div></div>${loopStrip(i)}</div>`;
+}
+function renderLoop() {
+  const byId = new Map(state.intents.map((i) => [i.id, i]));
+  const inQueue = new Set([...state.queue.ordered, ...state.queue.unordered]);
+  const active = state.intents.filter((i) => ['building', 'verifying'].includes(i.status) && !inQueue.has(i.id));
+  const sec = (title, list, hint) => `<div class="card"><h2>${title} <span class="muted">(${list.length})</span></h2>${hint ? `<div class="muted" style="margin:-6px 0 8px">${hint}</div>` : ''}${list.length ? list.map(row).join('') : '<div class="empty">Nada aqui.</div>'}</div>`;
+  return [
+    sec('Em andamento', [...active, ...state.queue.ordered.map((id) => byId.get(id)).filter((i) => i && ['building', 'verifying'].includes(i.status))], 'Construção e verificação. Pela regra de terminar antes de começar, o que espera verificação vem antes de qualquer item novo.'),
+    sec('Fila de intenções', state.queue.ordered.map((id) => byId.get(id)).filter((i) => i && ['draft', 'ready'].includes(i.status)), 'Na ordem do Dono da intenção: o topo é o de maior valor conhecido.'),
+    sec('A ordenar', state.queue.unordered.map((id) => byId.get(id)).filter(Boolean), 'Pedidos que chegaram (inclusive pelo canal do cliente) e ainda não têm posição.'),
+    sec('Aceitas', state.intents.filter((i) => i.status === 'accepted')),
+    sec('Descartadas', state.intents.filter((i) => i.status === 'dropped')),
+  ].join('');
+}
+function openIntent(id) {
+  const i = state.intents.find((x) => x.id === id);
+  if (!i) return;
+  const evs = state.events.filter((e) => e.intent === id || (Array.isArray(e.accepted) && e.accepted.includes(id)) || (Array.isArray(e.rejected) && e.rejected.includes(id)));
+  $('#detailTitle').textContent = `${i.id} · ${i.title}`;
+  $('#detailBody').innerHTML = `${loopStrip(i)}<div class="meta" style="margin:10px 0">${chips(i)}</div>`
+    + Object.entries(i.sections).map(([k, v]) => `<h3>${esc(k)}</h3><pre>${esc(v || '—')}</pre>`).join('')
+    + `<h3>O que aconteceu com este item</h3>${evs.length ? evs.map(evLine).join('') : '<div class="empty">Sem registros.</div>'}`
+    + `<p class="muted" style="margin-top:12px">Arquivo no hub: ${esc(i.file)}</p>`;
+  $('#detail').showModal();
+}
+
+// ---------- Linha do tempo ----------
+
+function summary(e) {
+  switch (e.type) {
+    case 'checkin': return `fez: ${e.did} · vai fazer: ${e.next}${e.blockers?.length ? ` · <b>bloqueio</b>: ${e.blockers.join('; ')}${e.help_from ? ` (precisa de ${e.help_from})` : ''}` : ''}`;
+    case 'decision': return `<b>${e.title}</b>: ${e.decision}${e.why ? ` · porque ${e.why}` : ''}`;
+    case 'question': return `${e.question} → ${e.to}${e.intent ? ` (${e.intent})` : ''}`;
+    case 'answer': return `"${e.asked}": <b>${e.answer}</b>`;
+    case 'approval': return `aprovou ${e.intent} (responsável ${e.owner}, risco ${e.risk})`;
+    case 'intent_created': return `${e.kind === 'problem' ? 'relatou um problema' : 'novo pedido'}: ${e.intent} ${e.title}`;
+    case 'client_conversation': return `aceitos: ${(e.accepted ?? []).join(', ') || '—'} · recusados: ${(e.rejected ?? []).join(', ') || '—'} · respostas: ${e.answers ?? 0}${e.new_requests?.length ? ` · pedidos: ${e.new_requests.join('; ')}` : ''}`;
+    case 'client_confirmation': return `${e.ok ? 'confirmou os exemplos de' : 'pediu correção em'} ${e.intent}${e.correction ? `: ${e.correction}` : ''}`;
+    case 'client_decision': return `${e.result === 'accepted' ? 'aceitou' : 'recusou'} ${e.intent}${e.reason ? `: ${e.reason}` : ''}`;
+    case 'harness_change': return `${e.change}${e.owner ? ` · dono ${e.owner}` : ''}${e.metric && e.metric !== '-' ? ` · métrica: ${e.metric}` : ''}`;
+    default: return e.type;
+  }
+}
+const safe = (html) => html.replace(/<(?!\/?b>)/g, '&lt;');
+function evLine(e) {
+  return `<div class="ev"><span class="t">${e.at.slice(11, 16)}</span><span class="who">${esc(e.by)}${e.channel === 'client' ? ' · canal' : ''}</span><div><span class="chip">${esc(TYPE_TEXT[e.type] ?? e.type)}</span> ${safe(esc(summary(e)).replace(/&lt;(\/?)b&gt;/g, '<$1b>'))}<div class="src">${esc(e.ref)} · ${esc(e.id)}</div></div></div>`;
+}
+function renderTimeline() {
+  const types = [...new Set(state.events.map((e) => e.type))];
+  const people = [...new Set(state.events.map((e) => e.by))];
+  const evs = state.events.filter((e) => (!filters.type || e.type === filters.type) && (!filters.person || e.by === filters.person));
+  const days = [...new Set(evs.map((e) => e.at.slice(0, 10)))].reverse();
+  setTimeout(() => {
+    $('#fType').onchange = (e) => { filters.type = e.target.value; render(); };
+    $('#fPerson').onchange = (e) => { filters.person = e.target.value; render(); };
+  });
+  return `<div class="card"><div class="filters"><label>Tipo <select id="fType"><option value="">todos</option>${types.map((t) => `<option value="${esc(t)}" ${filters.type === t ? 'selected' : ''}>${esc(TYPE_TEXT[t] ?? t)}</option>`).join('')}</select></label>
+    <label>Quem <select id="fPerson"><option value="">todos</option>${people.map((p) => `<option ${filters.person === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
+    <span class="muted">${evs.length} registros, do mais novo para o mais antigo. Cada um cita o arquivo de origem, como a IA faria.</span></div>
+    ${days.map((d) => `<div class="day">${new Date(d + 'T12:00:00Z').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}</div>${evs.filter((e) => e.at.startsWith(d)).reverse().map(evLine).join('')}`).join('') || '<div class="empty">Nenhum registro.</div>'}</div>`;
+}
+
+// ---------- Ritos ----------
+
+function renderRites() {
+  const days = [...new Set(state.events.map((e) => e.at.slice(0, 10)))].reverse();
+  const checkins = (d) => state.events.filter((e) => e.type === 'checkin' && e.at.startsWith(d));
+  const talks = state.events.filter((e) => e.type === 'client_conversation');
+  const changes = state.events.filter((e) => e.type === 'harness_change');
+  return `<div class="grid"><div class="card"><h2>Conversa com o cliente</h2><div class="muted" style="margin-bottom:6px">Semanal, com o Dono da intenção. O resto da semana o cliente resolve pelo canal dele.</div>${talks.length ? talks.slice().reverse().map(evLine).join('') : '<div class="empty">Nenhuma registrada.</div>'}</div>
+    <div class="card"><h2>Revisão do harness</h2><div class="muted" style="margin-bottom:6px">Semanal: uma mudança por vez, com dono e métrica.</div>${changes.length ? changes.slice().reverse().map(evLine).join('') : '<div class="empty">Nenhuma mudança registrada.</div>'}<h3>harness.md</h3><pre>${esc(state.harness || '—')}</pre></div></div>
+    <div class="card"><h2>Check-ins com a IA</h2><div class="muted" style="margin-bottom:6px">Cada pessoa, cerca de cinco minutos por dia, no lugar da reunião diária.</div>
+    ${days.map((d) => { const cs = checkins(d); return cs.length ? `<div class="day">${d}</div><div class="tablewrap"><table><tr><th>Quem</th><th>Fez</th><th>Vai fazer</th><th>Bloqueio</th></tr>${cs.map((c) => `<tr><td>${esc(c.by)}</td><td>${esc(c.did)}</td><td>${esc(c.next)}</td><td>${c.blockers?.length ? `<span class="chip bad">${esc(c.blockers.join('; '))}</span>${c.help_from ? ` <span class="muted">precisa de ${esc(c.help_from)}</span>` : ''}` : '<span class="muted">—</span>'}</td></tr>`).join('')}</table></div>` : ''; }).join('')}</div>`;
+}
+
+// ---------- Fluxo ----------
+
+function workdays(a, b) {
+  let n = 0;
+  const d = new Date(a + 'T12:00:00Z');
+  const end = new Date(b + 'T12:00:00Z');
+  while (d < end) { d.setUTCDate(d.getUTCDate() + 1); if (![0, 6].includes(d.getUTCDay())) n++; }
+  return n;
+}
+const med = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };
+function renderFlow() {
+  const acc = state.intents.filter((i) => i.status === 'accepted' && i.accepted);
+  const lead = acc.map((i) => workdays(i.created, i.accepted));
+  const cycle = acc.filter((i) => i.started).map((i) => workdays(i.started, i.accepted));
+  const waiting = state.intents.filter((i) => i.status === 'verifying' && !i.approved_by).length;
+  const reopened = state.intents.reduce((n, i) => n + Number(i.reopened || 0), 0);
+  const channel = state.events.filter((e) => e.channel === 'client').length;
+  const kpi = (v, t) => `<div class="kpi"><b>${v ?? '—'}</b><span>${t}</span></div>`;
+  const days = [...new Set(state.events.map((e) => e.at.slice(0, 10)))];
+  const perDay = days.map((d) => ({ d, n: acc.filter((i) => i.accepted === d).length }));
+  const max = Math.max(1, ...perDay.map((x) => x.n));
+  const w = Math.max(320, days.length * 46);
+  const bars = perDay.map((x, k) => { const h = (x.n / max) * 90; return `<rect x="${k * 46 + 10}" y="${110 - h}" width="28" height="${h}" rx="3" fill="var(--accent)"><title>${x.d}: ${x.n}</title></rect><text x="${k * 46 + 24}" y="126" text-anchor="middle">${x.d.slice(8)}/${x.d.slice(5, 7)}</text>${x.n ? `<text x="${k * 46 + 24}" y="${104 - h}" text-anchor="middle">${x.n}</text>` : ''}`; }).join('');
+  return `<div class="kpis">${kpi(acc.length, 'itens aceitos')}${kpi(state.intents.filter((i) => ['building', 'verifying'].includes(i.status)).length, 'em andamento')}${kpi(waiting, 'esperando verificação')}${kpi(state.openQuestions.length, 'dúvidas abertas')}${kpi(med(lead), 'dias úteis do pedido ao aceite (mediana)')}${kpi(med(cycle), 'dias úteis do início ao aceite (mediana)')}${kpi(reopened, 'recusas do cliente')}${kpi(channel, 'ações do cliente pelo canal')}</div>
+    <div class="card"><h2>Itens aceitos por dia</h2><div class="tablewrap"><svg viewBox="0 0 ${w} 134" width="${w}" height="134" role="img" aria-label="Itens aceitos por dia">${bars}</svg></div><p class="muted">O progresso do Aigile é contado só em itens aceitos pelo cliente. Não há story points nem velocidade.</p></div>`;
+}
+
+// ---------- Agir ----------
+
+const QUICK = {
+  team: [['status', (n) => ({ person: n }), 'O que a IA mostra para mim'], ['team_digest', () => ({}), 'Como está o time'], ['client_brief', () => ({}), 'Roteiro da Conversa com o cliente'], ['harness_review_data', () => ({}), 'Dados da Revisão do harness']],
+  client: [['my_panel', () => ({}), 'O que espera por mim (canal do cliente)']],
+};
+function renderAct() {
+  const p = person();
+  const quick = (QUICK[p.role] ?? []).filter(([t]) => tools.some((x) => x.name === t));
+  return `<div class="grid"><div class="card"><h2>Agir como ${esc(p.name)} <span class="muted">(${p.role === 'client' ? 'cliente: só o canal' : 'time'})</span></h2>
+    <div class="quick">${quick.map(([t, , label], k) => `<button data-quick="${k}">${esc(label)}</button>`).join('')}</div>
+    <div class="field"><label for="tool">Ferramenta do hub</label><select id="tool">${tools.map((t) => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('')}</select><div class="hint" id="toolDesc"></div></div>
+    <form id="form"></form>
+    <button class="primary" id="run">Executar</button></div>
+    <div class="card"><h2>Resposta do hub</h2><div id="out" class="empty">Escolha uma ferramenta e execute. As recusas do hub aparecem aqui: são as regras do framework em ação.</div></div></div>`;
+}
+function fieldFor(name, sch, required) {
+  const p = person();
+  const isActor = ['by', 'person', 'approver', 'answered_by', 'decided_by', 'asked_by', 'owner'].includes(name);
+  const val = isActor ? p.name : '';
+  const label = `${esc(name)}${required ? ' *' : ''}`;
+  const hint = sch.description ? `<div class="hint">${esc(sch.description)}</div>` : '';
+  if (sch.type === 'boolean') return `<div class="field"><label><input type="checkbox" name="${esc(name)}"> ${label}</label>${hint}</div>`;
+  if (sch.enum) return `<div class="field"><label>${label}</label><select name="${esc(name)}"><option value=""></option>${sch.enum.map((v) => `<option>${esc(v)}</option>`).join('')}</select>${hint}</div>`;
+  if (sch.type === 'array') {
+    const obj = sch.items?.type === 'object';
+    return `<div class="field"><label>${label} <span class="muted">${obj ? '(JSON: lista de objetos)' : '(um por linha)'}</span></label><textarea name="${esc(name)}" data-kind="${obj ? 'json' : 'lines'}" placeholder="${obj ? esc(JSON.stringify([Object.fromEntries(Object.keys(sch.items.properties ?? {}).map((k) => [k, '']))])) : ''}"></textarea>${hint}</div>`;
+  }
+  const long = /problem|reason|evidence|demo|why|answer|decision|did|next|question|change/.test(name);
+  return `<div class="field"><label>${label}</label>${long ? `<textarea name="${esc(name)}">${esc(val)}</textarea>` : `<input type="text" name="${esc(name)}" value="${esc(val)}" style="width:100%">`}${hint}</div>`;
+}
+function wireAct() {
+  const sel = $('#tool');
+  const draw = () => {
+    const t = tools.find((x) => x.name === sel.value);
+    $('#toolDesc').textContent = t?.description ?? '';
+    const props = t?.inputSchema?.properties ?? {};
+    const req = new Set(t?.inputSchema?.required ?? []);
+    $('#form').innerHTML = Object.entries(props).map(([k, s]) => fieldFor(k, s, req.has(k))).join('') || '<p class="muted">Sem parâmetros.</p>';
+  };
+  sel.onchange = draw;
+  draw();
+  const p = person();
+  for (const b of document.querySelectorAll('[data-quick]')) {
+    b.onclick = () => { const [t, args] = QUICK[p.role][Number(b.dataset.quick)]; call(t, args(p.name)); };
+  }
+  $('#run').onclick = () => {
+    const args = {};
+    for (const el of $('#form').elements) {
+      if (!el.name) continue;
+      if (el.type === 'checkbox') { if (el.checked) args[el.name] = true; continue; }
+      const v = el.value.trim();
+      if (!v) continue;
+      if (el.dataset.kind === 'lines') args[el.name] = v.split('\n').map((s) => s.trim()).filter(Boolean);
+      else if (el.dataset.kind === 'json') { try { args[el.name] = JSON.parse(v); } catch { $('#out').innerHTML = `<pre class="refused">${esc(el.name)}: JSON inválido</pre>`; return; } }
+      else args[el.name] = v;
+    }
+    call(sel.value, args);
+  };
+}
+async function call(name, args) {
+  $('#out').innerHTML = '<span class="muted">Chamando o hub…</span>';
+  try {
+    const r = await rpc('tools/call', { name, arguments: args });
+    const text = (r.content ?? []).map((c) => c.text).join('\n');
+    $('#out').innerHTML = `<div class="muted" style="margin-bottom:6px">${esc(name)} ${esc(JSON.stringify(args))}</div><pre class="${r.isError ? 'refused' : ''}">${esc(text)}</pre>`;
+    const keep = $('#out').innerHTML;
+    await load();
+    if (view === 'act') { $('#tool').value = name; $('#tool').onchange(); $('#out').innerHTML = keep; }
+  } catch (err) { $('#out').innerHTML = `<pre class="refused">${esc(err.message)}</pre>`; }
+}
+
+// ---------- start ----------
+
+for (const t of document.querySelectorAll('.tab')) t.addEventListener('click', () => { view = t.dataset.view; render(); });
+$('#closeDetail').onclick = () => $('#detail').close();
+$('#refresh').onclick = load;
+$('#who').onchange = () => { store.set('who', $('#who').value); load(); };
+$('#token').onchange = () => { store.set('token', $('#token').value); load(); };
+$('#nextDay').onclick = async () => { await fetch('/painel/demo/dia', { method: 'POST' }); load(); };
+
+(async () => {
+  try {
+    const res = await fetch('/painel/demo');
+    if (res.ok) demo = await res.json();
+  } catch {}
+  if (demo) {
+    $('#who').innerHTML = demo.people.map((p) => `<option value="${esc(p.name)}">${esc(p.name)} · ${p.role === 'client' ? 'cliente' : 'time'}</option>`).join('');
+    const saved = store.get('who');
+    if (saved && demo.people.some((p) => p.name === saved)) $('#who').value = saved;
+    $('#nextDay').hidden = false;
+  } else {
+    $('#who').closest('label').hidden = true;
+    $('#tokenBox').hidden = false;
+    $('#token').value = store.get('token') ?? '';
+  }
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{"id":"2026-12-02-aline-1","at":"2026-12-02T09:00:00.000Z","type":"checkin","by":"Aline","did":"mantive a fila e as intenções em dia","next":"Conversa com o cliente às 9h30","blockers":[]}
+{"id":"2026-12-02-aline-2","at":"2026-12-02T09:10:00.000Z","type":"intent_created","by":"Aline","intent":"I-005","title":"Reordenar tarefas arrastando"}
+{"id":"2026-12-02-aline-3","at":"2026-12-02T09:10:00.000Z","type":"decision","by":"Aline","title":"Intenção I-005 confirmada","decision":"Pronta para construir","why":"confirmada com quem pediu","intent":"I-005"}
+{"id":"2026-12-02-aline-4","at":"2026-12-02T09:10:00.000Z","type":"decision","by":"Aline","title":"Fila reordenada","decision":"I-003 > I-002 > I-001 > I-005","why":"ordem de valor combinada com o cliente"}
+{"id":"2026-12-02-aline-5","at":"2026-12-02T09:10:00.000Z","type":"decision","by":"Aline","title":"Fila reordenada","decision":"I-005 > I-003 > I-002 > I-001","why":"pedido novo do Jorge vai para o topo"}
+{"id":"2026-12-02-aline-6","at":"2026-12-02T10:00:00.000Z","type":"decision","by":"Aline","title":"I-001 aceita na Conversa com o cliente","decision":"Aceita","why":"Conversa com o cliente","intent":"I-001"}
+{"id":"2026-12-02-aline-7","at":"2026-12-02T10:00:00.000Z","type":"decision","by":"Aline","title":"I-002 aceita na Conversa com o cliente","decision":"Aceita","why":"Conversa com o cliente","intent":"I-002"}
+{"id":"2026-12-02-aline-8","at":"2026-12-02T10:00:00.000Z","type":"client_conversation","by":"Aline","accepted":["I-001","I-002"],"rejected":[],"answers":0,"new_requests":[]}

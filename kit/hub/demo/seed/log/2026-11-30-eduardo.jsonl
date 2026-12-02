@@ -1,0 +1,2 @@
+{"id":"2026-11-30-eduardo-1","at":"2026-11-30T09:00:00.000Z","type":"checkin","by":"Eduardo","did":"começo do projeto","next":"construir \"Criar tarefa\"","blockers":[]}
+{"id":"2026-11-30-eduardo-2","at":"2026-11-30T12:34:00.000Z","type":"question","by":"Eduardo","question":"As tarefas precisam aparecer em mais de um aparelho, ou só no computador do balcão?","to":"cliente","options":["Só no balcão: fica pronto em dias, sem login e sem custo mensal","Em vários aparelhos: exige servidor, contas e login; semanas de trabalho e custo mensal"],"intent":"I-004"}

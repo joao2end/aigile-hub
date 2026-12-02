@@ -1,0 +1,7 @@
+
+
+# Mudança feita com IA? Tire o "#" dos trailers abaixo e preencha.
+# Quem aprova é outra pessoa, depois da verificação (roteiro verify).
+# AI-Assisted: <assistente e modelo usados>
+# Accountable: <nome de quem responde pela mudança>
+# Approved-by: <nome de quem aprovou>

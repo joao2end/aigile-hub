@@ -1,0 +1,5 @@
+{"id":"2026-12-07-aline-1","at":"2026-12-07T09:00:00.000Z","type":"checkin","by":"Aline","did":"mantive a fila e as intenções em dia","next":"confirmar as próximas intenções com o cliente","blockers":[]}
+{"id":"2026-12-07-aline-2","at":"2026-12-07T09:10:00.000Z","type":"intent_created","by":"Aline","intent":"I-008","title":"ESC não apaga o texto em edição"}
+{"id":"2026-12-07-aline-3","at":"2026-12-07T09:10:00.000Z","type":"decision","by":"Aline","title":"Intenção I-008 confirmada","decision":"Pronta para construir","why":"confirmada com quem pediu","intent":"I-008"}
+{"id":"2026-12-07-aline-4","at":"2026-12-07T09:10:00.000Z","type":"decision","by":"Aline","title":"Fila reordenada","decision":"I-005 > I-007 > I-006 > I-008","why":"ordem de valor combinada com o cliente"}
+{"id":"2026-12-07-aline-5","at":"2026-12-07T09:10:00.000Z","type":"decision","by":"Aline","title":"Fila reordenada","decision":"I-008 > I-005 > I-007 > I-006","why":"pedido novo do Diego vai para o topo"}

@@ -1,0 +1,8 @@
+{
+  "name": "aigile-kit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/tools.test.mjs test/hub.test.mjs test/channel.test.mjs test/github.test.mjs test/playbooks.test.mjs test/panel.test.mjs test/mcp-tour.test.mjs test/meetings.test.mjs"
+  }
+}

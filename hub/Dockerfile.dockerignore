@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+hub/.nuxt
+hub/.nuxt-build
+hub/.output
+hub/.data
+hub/.env
+hub/hub.config.json
+workspaces
+simulator
+benchmark
+docs

@@ -1,0 +1,12 @@
+{"id":"2026-11-30-aline-1","at":"2026-11-30T09:00:00.000Z","type":"checkin","by":"Aline","did":"começo do projeto","next":"Conversa com o cliente às 9h30","blockers":[]}
+{"id":"2026-11-30-aline-2","at":"2026-11-30T10:00:00.000Z","type":"client_conversation","by":"Aline","accepted":[],"rejected":[],"answers":0,"new_requests":["Criar tarefa","Concluir tarefa","Editar tarefa","Sincronizar entre vários aparelhos com login"]}
+{"id":"2026-11-30-aline-3","at":"2026-11-30T10:00:00.000Z","type":"intent_created","by":"Aline","intent":"I-001","title":"Criar tarefa"}
+{"id":"2026-11-30-aline-4","at":"2026-11-30T10:00:00.000Z","type":"decision","by":"Aline","title":"Intenção I-001 confirmada","decision":"Pronta para construir","why":"confirmada com quem pediu","intent":"I-001"}
+{"id":"2026-11-30-aline-5","at":"2026-11-30T10:00:00.000Z","type":"decision","by":"Aline","title":"Fila reordenada","decision":"I-001","why":"ordem de valor combinada com o cliente"}
+{"id":"2026-11-30-aline-6","at":"2026-11-30T10:00:00.000Z","type":"intent_created","by":"Aline","intent":"I-002","title":"Concluir tarefa"}
+{"id":"2026-11-30-aline-7","at":"2026-11-30T10:00:00.000Z","type":"decision","by":"Aline","title":"Intenção I-002 confirmada","decision":"Pronta para construir","why":"confirmada com quem pediu","intent":"I-002"}
+{"id":"2026-11-30-aline-8","at":"2026-11-30T10:00:00.000Z","type":"decision","by":"Aline","title":"Fila reordenada","decision":"I-002 > I-001","why":"ordem de valor combinada com o cliente"}
+{"id":"2026-11-30-aline-9","at":"2026-11-30T10:00:00.000Z","type":"intent_created","by":"Aline","intent":"I-003","title":"Editar tarefa"}
+{"id":"2026-11-30-aline-10","at":"2026-11-30T10:00:00.000Z","type":"decision","by":"Aline","title":"Intenção I-003 confirmada","decision":"Pronta para construir","why":"confirmada com quem pediu","intent":"I-003"}
+{"id":"2026-11-30-aline-11","at":"2026-11-30T10:00:00.000Z","type":"decision","by":"Aline","title":"Fila reordenada","decision":"I-003 > I-002 > I-001","why":"ordem de valor combinada com o cliente"}
+{"id":"2026-11-30-aline-12","at":"2026-11-30T10:00:00.000Z","type":"intent_created","by":"Aline","intent":"I-004","title":"Sincronizar entre vários aparelhos com login"}

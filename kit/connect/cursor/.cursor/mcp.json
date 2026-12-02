@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "aigile": { "url": "${env:AIGILE_HUB_URL}/mcp", "headers": { "Authorization": "Bearer ${env:AIGILE_TOKEN}" } }
+  }
+}

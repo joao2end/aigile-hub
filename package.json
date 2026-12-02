@@ -1,0 +1,12 @@
+{
+  "name": "aigile-hub-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.9.1",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "demo": "pnpm --dir hub demo",
+    "build": "pnpm --dir hub build",
+    "test": "pnpm --dir kit test && pnpm --dir hub test"
+  }
+}

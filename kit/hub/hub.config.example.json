@@ -1,0 +1,12 @@
+{
+  "name": "Nome do projeto",
+  "repositories": [
+    { "id": "app", "github": "dono/repositorio", "branch": "main" }
+  ],
+  "people": [
+    { "name": "Aline", "role": "team" },
+    { "name": "Bianca", "role": "team" },
+    { "name": "Rafael", "role": "team" },
+    { "name": "Marta", "role": "client" }
+  ]
+}

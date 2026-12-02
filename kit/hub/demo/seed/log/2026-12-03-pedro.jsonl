@@ -1,0 +1,2 @@
+{"id":"2026-12-03-pedro-1","at":"2026-12-03T09:00:00.000Z","type":"checkin","by":"Pedro","did":"verifiquei \"Editar tarefa\"; corrigi \"Editar tarefa\"; verifiquei \"Reordenar tarefas arrastando\"","next":"sem item pronto para puxar","blockers":["a fila não tem item pronto"],"help_from":"Aline"}
+{"id":"2026-12-03-pedro-2","at":"2026-12-03T11:31:00.000Z","type":"approval","by":"Pedro","intent":"I-003","owner":"Eduardo","risk":"low"}

@@ -1,0 +1,35 @@
+{
+  "name": "aigile-hub",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --port 3100",
+    "demo": "node scripts/demo.mjs",
+    "build": "nuxt build",
+    "start": "node .output/server/index.mjs",
+    "typecheck": "nuxt typecheck",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.332",
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@electric-sql/pglite": "^0.6.1",
+    "@iconify-json/lucide": "^1.2.161",
+    "@iconify-json/simple-icons": "^1.2.104",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@nuxt/ui": "^4.13.1",
+    "aigile-kit": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "nuxt": "4.7.0",
+    "postgres": "^4.1.1",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.3.14"
+  }
+}
