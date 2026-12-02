@@ -550,13 +550,13 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
         <div>
           <h3 class="rv" style="font-size:19px">Como as contas nascem</h3>
           <ol class="adopt">
-            <li class="rv"><span>A <b>primeira visita</b> a um hub novo cria a conta de quem vai administrá-lo. Com <code>AIGILE_SETUP_TOKEN</code> definido, ela pede o código de instalação, para que ninguém tome um hub recém-aberto na internet. O instalador sempre define um.</span></li>
-            <li class="rv"><span>Quem administra <b>cadastra o projeto</b>: nome e repositórios do GitHub.</span></li>
-            <li class="rv"><span>Quem gerencia o projeto <b>convida</b> informando e-mail, acesso (time ou cliente) e função. O convite é um link que vale sete dias e uma vez. O hub não envia e-mail: o link vai pelo canal que o time já usa.</span></li>
+            <li class="rv"><span>Num hub por convite, a <b>primeira visita</b> cria a conta de quem vai administrá-lo. Com <code>AIGILE_SETUP_TOKEN</code> definido, ela pede o código de instalação, para que ninguém tome um hub recém-aberto na internet. O instalador sempre define um.</span></li>
+            <li class="rv"><span>Alguém <b>cria o projeto</b>, com nome e repositórios do GitHub, e passa a administrá-lo. Na página do projeto, essa pessoa informa as <b>chaves do projeto</b>: o token do GitHub e a chave da Anthropic do assistente.</span></li>
+            <li class="rv"><span>Quem administra o projeto <b>convida</b> informando e-mail, acesso (time ou cliente) e função. O convite é um link que vale sete dias e uma vez. O hub não envia e-mail: o link vai pelo canal que o time já usa.</span></li>
             <li class="rv"><span>Quem abre o link escolhe o <b>nome</b> com que aparece nos registros e uma senha de pelo menos dez caracteres, ou entra com Google. O nome não muda depois, porque é ele que identifica a pessoa no histórico.</span></li>
             <li class="rv"><span>Cada pessoa cria o próprio <b>token de IA</b> e liga o assistente da sua máquina.</span></li>
           </ol>
-          <p class="must rv">Por padrão, só entra quem foi convidado e só quem administra o hub cria projetos. <code>AIGILE_SIGNUP=open</code> deixa qualquer pessoa criar conta, e <code>AIGILE_PROJECT_CREATION=anyone</code> deixa cada conta criar os próprios projetos, até cinco por conta (<code>AIGILE_PROJECTS_PER_ACCOUNT</code>). Este endereço usa as duas. Contas Google de domínios listados em <code>AIGILE_ALLOWED_DOMAINS</code> entram sem convite.</p>
+          <p class="must rv">Por padrão, só entra quem foi convidado e só quem administra o hub cria projetos. <code>AIGILE_SIGNUP=open</code> deixa qualquer pessoa criar conta, e <code>AIGILE_PROJECT_CREATION=anyone</code> deixa cada conta criar os próprios projetos, até cinco por conta (<code>AIGILE_PROJECTS_PER_ACCOUNT</code>). Este endereço usa as duas: cada conta cria os próprios projetos e administra cada um deles, sem passar por ninguém. Contas Google de domínios listados em <code>AIGILE_ALLOWED_DOMAINS</code> entram sem convite.</p>
         </div>
         <div>
           <h3 class="rv" style="font-size:19px">Quem responde pelo quê</h3>
@@ -565,8 +565,8 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
               <table>
                 <thead><tr><th scope="col">Papel</th><th scope="col">Responsabilidade</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row">Quem administra o hub</th><td>Cadastra projetos, vê todas as contas, desativa uma conta e gera link de nova senha. O hub sempre mantém ao menos uma conta ativa nesse papel.</td></tr>
-                  <tr><th scope="row">Quem gerencia o projeto</th><td>Altera nome, repositórios e pessoas, faz os convites e gera o segredo do webhook do projeto.</td></tr>
+                  <tr><th scope="row">Quem administra o servidor</th><td>Vê todas as contas, desativa uma conta e gera link de nova senha. Num hub por convite, também cadastra os projetos. Num hub aberto, entra por <code>/entrar?instalar</code> com o código de instalação.</td></tr>
+                  <tr><th scope="row">Quem administra o projeto</th><td>Altera nome, repositórios e pessoas, faz os convites, informa as chaves do projeto (GitHub e Anthropic) e gera o segredo do webhook do projeto.</td></tr>
                   <tr><th scope="row">Dono da intenção</th><td>Mantém a fila em ordem de valor, confirma cada intenção com o cliente e faz a triagem do que chega pelo canal.</td></tr>
                   <tr><th scope="row">Construtor</th><td>Dirige os agentes e responde por tudo o que eles produzem em seu nome. Verifica o trabalho dos outros.</td></tr>
                   <tr><th scope="row">Guardião do harness</th><td>Tarefa que roda no time: mantém o harness curto e atual e conduz a revisão semanal. Não distribui trabalho.</td></tr>
@@ -682,7 +682,7 @@ pnpm --dir hub demo</div></div>
           <div class="code"><div class="term">docker build -f hub/Dockerfile -t aigile-hub .
 docker run -d -p 3000:3000 \
   -v aigile-data:/data aigile-hub</div></div>
-          <p>Defina ao menos <code>AIGILE_PUBLIC_URL</code> e <code>AIGILE_SETUP_TOKEN</code>, e <code>DATABASE_URL</code> se houver um Postgres. Este endereço roda assim, num Dokploy, com um Postgres ao lado.</p>
+          <p>Defina ao menos <code>AIGILE_PUBLIC_URL</code>, <code>AIGILE_SETUP_TOKEN</code> e <code>AIGILE_SECRET_KEY</code>, e <code>DATABASE_URL</code> se houver um Postgres. Este endereço roda assim, num Dokploy, com um Postgres ao lado.</p>
         </div>
       </div>
 
@@ -695,10 +695,11 @@ docker run -d -p 3000:3000 \
               <tr><th scope="row"><code>AIGILE_SETUP_TOKEN</code></th><td>Código pedido para criar a primeira conta, a de quem administra.</td></tr>
               <tr><th scope="row"><code>DATABASE_URL</code></th><td>Postgres. Sem ela, PGlite em <code>AIGILE_PGLITE_DIR</code> (na imagem, <code>/data/pglite</code>).</td></tr>
               <tr><th scope="row"><code>AIGILE_SIGNUP</code></th><td><code>invite</code> (padrão) ou <code>open</code>.</td></tr>
-              <tr><th scope="row"><code>GITHUB_TOKEN</code></th><td>Leitura dos repositórios, inclusive privados. Só leitura.</td></tr>
+              <tr><th scope="row"><code>AIGILE_SECRET_KEY</code></th><td>Chave mestra que cifra as chaves que cada projeto e cada pessoa guardam no hub. Sem ela, o hub não aceita chaves.</td></tr>
+              <tr><th scope="row"><code>GITHUB_TOKEN</code></th><td>Opcional: leitura dos repositórios dos projetos que não informaram o próprio token.</td></tr>
               <tr><th scope="row"><code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code></th><td>Entrar com Google. Redirecionamento: <code>&lt;hub&gt;/api/auth/google/callback</code>.</td></tr>
               <tr><th scope="row"><code>NUXT_GITHUB_CLIENT_ID</code>, <code>NUXT_GITHUB_CLIENT_SECRET</code></th><td>Entrar com GitHub. Retorno: <code>&lt;hub&gt;/api/auth/github/callback</code>.</td></tr>
-              <tr><th scope="row"><code>ANTHROPIC_API_KEY</code>, <code>AIGILE_AGENT_*</code></th><td>Provedores do chat do hub: Claude pela API, o Claude Code da máquina ou uma API compatível com a da OpenAI.</td></tr>
+              <tr><th scope="row"><code>ANTHROPIC_API_KEY</code>, <code>AIGILE_AGENT_*</code></th><td>Opcional: provedores do chat que valem para o hub inteiro (Claude pela API, o Claude Code da máquina ou uma API compatível com a da OpenAI). Sem eles, cada projeto usa a própria chave.</td></tr>
               <tr><th scope="row"><code>FIGMA_ACCESS_TOKEN</code></th><td>Opcional: nome e miniatura dos frames do Figma anexados como spec de interface.</td></tr>
             </tbody>
           </table>

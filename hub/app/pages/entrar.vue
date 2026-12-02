@@ -32,7 +32,8 @@ onMounted(async () => {
     }
   }
   const wantsAccount = route.query.conta === 'nova' && me.value?.login.signup === 'open';
-  mode.value = me.value?.setup ? 'setup' : link.value?.kind === 'reset' ? 'reset' : link.value?.kind === 'invite' || wantsAccount ? 'register' : 'login';
+  const setup = me.value?.setup === true || (me.value?.setup === 'on-request' && route.query.instalar !== undefined);
+  mode.value = setup ? 'setup' : link.value?.kind === 'reset' ? 'reset' : link.value?.kind === 'invite' || wantsAccount ? 'register' : 'login';
 });
 
 const title = computed(() => ({
@@ -110,9 +111,13 @@ async function devLogin(name: string) {
       <UAlert v-if="me?.notice" color="error" variant="subtle" icon="i-lucide-circle-alert" :description="me.notice" />
       <UAlert v-if="linkError" color="warning" variant="subtle" icon="i-lucide-link-2-off" :description="linkError" />
       <UAlert v-if="mode === 'setup'" color="primary" variant="subtle" icon="i-lucide-sparkles" title="Este hub acabou de ser instalado"
-        description="A primeira conta administra o hub: cadastra os projetos e convida as pessoas. Depois dela, só entra quem for convidado." />
+        :description="me?.login.signup === 'open'
+          ? 'Esta conta administra o servidor: vê as contas e pode ajudar qualquer projeto. Cada projeto continua com os próprios administradores.'
+          : 'A primeira conta administra o hub: cadastra os projetos e convida as pessoas. Depois dela, só entra quem for convidado.'" />
       <UAlert v-else-if="link?.kind === 'invite'" color="primary" variant="subtle" icon="i-lucide-mail-open" :title="`Convite para o projeto ${link.project}`"
         :description="`${link.by} convidou você como ${roleText}.${link.email ? ` O convite é para ${link.email}.` : ''}`" />
+      <UAlert v-else-if="mode === 'register' && me?.login.signup === 'open'" color="primary" variant="subtle" icon="i-lucide-folder-plus" title="Uma conta, quantos projetos quiser"
+        description="Depois de criar a conta, crie um projeto e você passa a administrá-lo: configura as chaves dele e convida o time e o cliente. Para entrar num projeto que já existe, use o link de convite que quem o administra lhe enviar." />
       <UAlert v-else-if="link?.kind === 'reset'" color="primary" variant="subtle" icon="i-lucide-key-round" :title="`Nova senha para ${link.name}`" :description="`A conta entra com ${link.email}. O link vale uma vez.`" />
 
       <UCard v-if="signedIn && link?.kind === 'invite'">

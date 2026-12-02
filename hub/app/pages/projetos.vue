@@ -67,13 +67,13 @@ onMounted(() => { void refresh(); });
       <div v-else class="mx-auto mt-10 max-w-md text-center">
         <span class="inline-flex size-12 items-center justify-center rounded-xl bg-elevated text-muted"><UIcon name="i-lucide-folders" class="size-6" /></span>
         <template v-if="data?.canCreate">
-          <h2 class="mt-4 text-lg font-semibold text-highlighted">Cadastre o primeiro projeto</h2>
-          <p class="mt-1 text-sm text-muted">Dê um nome, liste os repositórios do GitHub que o time usa e depois convide as pessoas. Leva um minuto.</p>
+          <h2 class="mt-4 text-lg font-semibold text-highlighted">Crie o seu primeiro projeto</h2>
+          <p class="mt-1 text-sm text-muted">Você passa a administrá-lo: dá o nome, liga os repositórios do GitHub, informa as chaves do projeto e convida o time e o cliente. Para entrar num projeto que já existe, use o link de convite de quem o administra.</p>
           <UButton class="mt-4" icon="i-lucide-plus" label="Novo projeto" @click="open = true" />
         </template>
         <template v-else>
           <h2 class="mt-4 text-lg font-semibold text-highlighted">Você ainda não está em nenhum projeto</h2>
-          <p class="mt-1 text-sm text-muted">Sua conta existe, mas ninguém a colocou num projeto. Peça a quem gerencia o projeto um convite para {{ me?.person?.email ?? 'a sua conta' }}.</p>
+          <p class="mt-1 text-sm text-muted">Sua conta existe, mas ninguém a colocou num projeto. Peça a quem administra o projeto um convite para {{ me?.person?.email ?? 'a sua conta' }}.</p>
         </template>
       </div>
 
@@ -86,7 +86,7 @@ onMounted(() => { void refresh(); });
             <UFormField label="Repositórios no GitHub" help="Um por linha, no formato dono/repositorio. Pode ficar vazio e ser preenchido depois.">
               <UTextarea v-model="form.repositories" :rows="3" placeholder="empresa/loja-web&#10;empresa/loja-api" class="w-full font-mono text-sm" />
             </UFormField>
-            <UFormField label="Sua função no projeto" help="Você entra no time e gerencia o projeto. Dá para mudar depois.">
+            <UFormField label="Sua função no projeto" help="Você entra no time e administra o projeto. Dá para mudar depois.">
               <USelect v-model="form.function" :items="FUNCTIONS" class="w-full" />
             </UFormField>
             <UAlert v-if="error" color="error" variant="subtle" icon="i-lucide-circle-alert" :description="error" />

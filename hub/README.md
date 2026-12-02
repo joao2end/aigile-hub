@@ -114,7 +114,7 @@ desativa uma conta e gera link de nova senha. Com `AIGILE_SETUP_TOKEN` definido,
 primeira conta pede o código, para que um hub aberto na internet não seja tomado por quem chegar
 antes. O instalador sempre define um.
 
-Depois disso, por padrão, só entra quem foi convidado. Quem gerencia um projeto informa o
+Depois disso, por padrão, só entra quem foi convidado. Quem administra um projeto informa o
 e-mail, o acesso (time ou cliente) e a função, e recebe um link que vale sete dias e uma vez. O
 hub não envia e-mail: o link vai pelo canal que o time já usa. Quem abre o link escolhe o nome
 com que aparece nos registros e uma senha de pelo menos dez caracteres, ou entra com Google. O
@@ -154,14 +154,25 @@ os tokens de IA. Uma pessoa de um projeto não lê nada de outro, pela interface
 A conta é uma só no hub, e o que ela pode fazer é decidido em cada projeto. A mesma pessoa pode
 ser do time em um e cliente em outro. Em cada projeto ela tem um acesso (time ou cliente), uma
 função (Dono da intenção, Construtor, Guardião do harness) e, se for o caso, a marca de quem
-gerencia o projeto. Quem gerencia altera o nome, os repositórios e as pessoas na página
+administra o projeto. Quem administra altera o nome, os repositórios, as chaves e as pessoas na página
 **Projeto e pessoas**. Tirar alguém do projeto não apaga o que a pessoa registrou; os tokens
 dela param de funcionar ali.
 
-Só quem administra o hub cria projeto, na página **Projetos**. O menu no alto da barra lateral
-troca de projeto. Cada projeto tem o próprio endereço de webhook, com o próprio segredo:
-`/api/github/webhook/<projeto>`. A leitura dos repositórios usa o `GITHUB_TOKEN` do servidor, que
-vale para todos os projetos.
+Por padrão só quem administra o hub cria projeto, na página **Projetos**; com
+`AIGILE_PROJECT_CREATION=anyone`, qualquer conta cria os próprios e passa a administrá-los. O menu
+no alto da barra lateral troca de projeto. Cada projeto tem o próprio endereço de webhook, com o
+próprio segredo: `/api/github/webhook/<projeto>`.
+
+Cada projeto também tem as próprias **integrações**, informadas por quem o administra na página
+**Projeto e pessoas**: o token do GitHub com que as ferramentas `repo` leem os repositórios do
+projeto e a chave da Anthropic com que o assistente responde ao time no navegador. O hub confere
+cada valor com o serviço, guarda só o texto cifrado (AES-256-GCM, tabela `project_secrets`, preso
+ao projeto e ao campo) com a chave mestra `AIGILE_SECRET_KEY` e mostra no navegador só o final. O
+`GITHUB_TOKEN` do servidor, se houver, vale para os projetos que não informaram o próprio.
+
+Os projetos dividem o mesmo banco, e toda tabela de trabalho leva `project_id`: cada consulta é
+filtrada pelo projeto da pessoa ou do token, e quem não participa de um projeto não descobre nem
+que ele existe.
 
 ## Tempo real
 
@@ -197,7 +208,7 @@ pelo MCP: o assistente consulta quando a pessoa pergunta.
 | Meus pedidos | Cliente | Aceitar ou recusar entregas, confirmar pedidos, responder dúvidas, fazer pedido novo |
 | Tokens de IA | Todos | Criar e revogar o acesso de um assistente ao projeto aberto, com o comando do Claude Code e a configuração MCP prontos para copiar |
 | Projetos | Todos | Os projetos da conta, a troca de projeto e, para quem administra o hub, o cadastro de um projeto novo |
-| Projeto e pessoas | Quem gerencia | Nome e repositórios, o webhook do GitHub, as pessoas com acesso e função, e os convites |
+| Projeto e pessoas | Quem administra o projeto | Nome e repositórios, as integrações (GitHub e Anthropic), o webhook do GitHub, as pessoas com acesso e função, e os convites |
 | Minha conta | Todos | Como a pessoa entra (senha, Google, GitHub) e a troca de senha. Para quem administra o hub, todas as contas |
 
 A interface não faz parte do framework. No Aigile as pessoas perguntam à IA e ninguém atualiza
@@ -303,7 +314,9 @@ interrompe a resposta: ela termina no servidor e aparece ao reabrir a conversa; 
 precisaria de permissão nesse meio tempo é recusada, porque não há quem autorize. Cada pessoa vê
 só as próprias conversas, na lista da página, e o endereço (`?c=`) reabre a conversa.
 
-Três provedores configurados no servidor, escolhidos no topo da página:
+Os provedores são escolhidos no topo da página. O primeiro, **Claude (chave do projeto)**, usa a
+chave que quem administra o projeto informou nas integrações dele. Os três seguintes valem para o
+hub inteiro e só aparecem quando o servidor os liga:
 
 | Provedor | Como ligar |
 |---|---|
@@ -314,14 +327,15 @@ Três provedores configurados no servidor, escolhidos no topo da página:
 Num hub aberto para várias pessoas, o Claude Code local gasta a assinatura de quem está logado na
 máquina do servidor: ligue só se for essa a intenção.
 
-Há um quarto caminho, **Claude com a sua chave**: cada pessoa informa a própria chave da API da
+Há ainda **Claude com a sua chave**: cada pessoa informa a própria chave da API da
 Anthropic na página do assistente, e o consumo vai para a conta dela. O hub confere a chave com a
 Anthropic, guarda só o texto cifrado (AES-256-GCM, tabela `account_keys`, preso à conta) com uma
 chave mestra que fica no ambiente do servidor, `AIGILE_SECRET_KEY`, e mostra no navegador só o
 final da chave. A chave é aberta apenas no servidor, para chamar o modelo nas conversas da própria
-pessoa, e ela pode apagá-la quando quiser. Sem `AIGILE_SECRET_KEY` o hub não aceita chaves
-pessoais. Quando o chat não tem nenhum modelo, a página mostra os dois caminhos: ligar o assistente
-da pessoa pelo MCP ou informar a chave.
+pessoa, e ela pode apagá-la quando quiser. Sem `AIGILE_SECRET_KEY` o hub não aceita chaves,
+nem pessoais nem de projeto. Quando o chat não tem nenhum modelo, a página mostra os caminhos:
+ligar o assistente da pessoa pelo MCP, pedir a chave do projeto a quem o administra ou informar a
+própria chave.
 
 ## Configuração do servidor
 
@@ -338,13 +352,13 @@ partida.
 | `AIGILE_BIND`, `AIGILE_PORT` | Onde o contêiner atende: `127.0.0.1` (só esta máquina) ou `0.0.0.0`, e a porta (padrão 3000) |
 | `AIGILE_DOMAIN`, `COMPOSE_PROFILES=https` | Domínio e perfil que ligam o Caddy com HTTPS |
 | `AIGILE_SIGNUP` | `invite` (padrão): conta só por convite. `open`: qualquer pessoa cria conta, sem projeto |
-| `AIGILE_PROJECT_CREATION` | `admin` (padrão): só quem administra o hub cria projetos. `anyone`: cada conta cria os próprios e os gerencia |
+| `AIGILE_PROJECT_CREATION` | `admin` (padrão): só quem administra o hub cria projetos. `anyone`: cada conta cria os próprios e os administra. Num hub aberto, a conta de quem administra o servidor é criada em `/entrar?instalar` |
 | `AIGILE_PROJECTS_PER_ACCOUNT` | Com `anyone`, quantos projetos cada conta cria (padrão 5) |
 | `AIGILE_ALLOWED_DOMAINS` | Domínios de e-mail cujas contas Google entram sem convite, separados por vírgula |
 | `AIGILE_HUB_NAME` | O nome na página de entrada (padrão Hub Aigile) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Entrar com Google |
 | `NUXT_GITHUB_CLIENT_ID`, `NUXT_GITHUB_CLIENT_SECRET` | Entrar com GitHub (callback `<hub>/api/auth/github/callback`; o hub pede só `read:user`) |
-| `GITHUB_TOKEN` | Leitura dos repositórios de todos os projetos pelas ferramentas `repo` |
+| `GITHUB_TOKEN` | Leitura dos repositórios pelas ferramentas `repo`, para os projetos que não informaram o próprio token |
 | `GITHUB_WEBHOOK_SECRET` | Segredo do endereço de webhook sem projeto (`/api/github/webhook`), que alcança todo projeto que lista o repositório. Cada projeto tem o próprio endereço e segredo |
 | `DATABASE_URL` | Postgres. Sem ela, o hub usa Postgres embutido em `AIGILE_PGLITE_DIR` (padrão `.data/pglite`; na imagem, `/data/pglite`) |
 | `AIGILE_ALLOWED_ORIGINS` | Outras origens de navegador aceitas, separadas por vírgula |
@@ -356,7 +370,7 @@ partida.
 | `AIGILE_DEMO_LOGIN=1` | Login escolhendo um nome, de qualquer lugar. Só para um hub público de demonstração, com dados de exemplo que podem ser apagados; não liga o Claude Code da máquina |
 | `AIGILE_NOW` | Fixa o início do relógio do hub (demonstração e testes) |
 | `ANTHROPIC_API_KEY`, `AIGILE_AGENT_*` | Provedores do Assistente de IA (veja Chat com IA dentro do hub) |
-| `AIGILE_SECRET_KEY` | Chave mestra (32 caracteres ou mais) que cifra a chave da Anthropic que cada pessoa pode guardar. Sem ela, o hub não aceita chaves pessoais |
+| `AIGILE_SECRET_KEY` | Chave mestra (32 caracteres ou mais) que cifra as chaves que cada projeto e cada pessoa guardam. Sem ela, o hub não aceita chaves. Perdê-la perde as chaves guardadas |
 | `FIGMA_ACCESS_TOKEN` | Opcional: nome e miniatura dos frames do Figma anexados como spec de interface |
 
 Para migrar um hub do kit, aponte `AIGILE_SEED` para a pasta de dados dele (`kit/hub/data`) na
@@ -389,7 +403,7 @@ mais o arquivo: quem ainda o usa aponta `AIGILE_CONFIG` para ele num volume pró
 - Webhooks sem assinatura válida (`X-Hub-Signature-256`) são recusados e entram na auditoria. Uma
   entrega repetida pelo GitHub é ignorada. Repositórios que o projeto não lista não criam vínculos.
   O segredo do webhook de cada projeto fica no banco em claro, porque o hub precisa dele para
-  conferir a assinatura; quem gerencia o projeto pode gerar outro.
+  conferir a assinatura; quem administra o projeto pode gerar outro.
 - Registros, auditoria e versões só aceitam inclusão: um gatilho no banco recusa `UPDATE`,
   `DELETE` e `TRUNCATE`.
 - Campos com `token`, `secret` ou `password` no nome não entram na auditoria.

@@ -4,8 +4,8 @@ export interface ProjectRef { slug: string; name: string; role: 'team' | 'client
 
 export interface Me {
   hub: string;
-  /** Nobody administers this hub yet: the sign-in page asks for the first account. */
-  setup: boolean;
+  /** true: the first account must be created now; 'on-request': only at /entrar?instalar (open hub). */
+  setup: boolean | 'on-request';
   setupToken: boolean;
   notice: string | null;
   /** role, function and manager are the person's in the open project; null without one. */

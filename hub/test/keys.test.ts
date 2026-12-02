@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { eq } from 'drizzle-orm';
 import { listProviders, openConversation } from '../server/core/agent/conversations.ts';
 import { checkAnthropicKey, deleteKey, keyHint, loadKey, saveKey } from '../server/core/agent/keys.ts';
+import { checkIntegration, deleteIntegration, integrationHints, loadIntegrations, saveIntegration } from '../server/core/integrations.ts';
 import * as t from '../server/core/schema.ts';
 import { masterKey, seal, unseal } from '../server/core/secrets.ts';
 import { ALINE, testHub } from './helpers.ts';
@@ -22,6 +23,29 @@ test('sealing: only the same master key and the same owner open the value', () =
   assert.notEqual(seal(KEY, key, 'x'), seal(KEY, key, 'x'));
   assert.equal(masterKey('curta'), undefined);
   assert.throws(() => checkAnthropicKey('sk-proj-abc'), /sk-ant-/);
+});
+
+test('a project integration is sealed per project and per field, and only opens there', async () => {
+  const env = { AIGILE_SECRET_KEY: MASTER } as NodeJS.ProcessEnv;
+  const { db, project } = await testHub();
+  const GH = 'github_pat_' + 'Q'.repeat(50) + '1234';
+  assert.throws(() => checkIntegration('github_token', 'senha'), /github_pat_/);
+  assert.equal(await saveIntegration(db, project.id, 'github_token', GH, 'Aline', env), 'github_pat_…1234');
+  await saveIntegration(db, project.id, 'anthropic_api_key', KEY, 'Aline', env);
+  const rows = await db.select().from(t.projectSecrets);
+  assert.ok(rows.every((r) => !r.sealed.includes(GH) && !r.sealed.includes(KEY)));
+  assert.deepEqual(await loadIntegrations(db, project.id, env), { github_token: GH, anthropic_api_key: KEY });
+  assert.deepEqual(Object.keys(await integrationHints(db, project.id)).sort(), ['anthropic_api_key', 'github_token']);
+  // Copied to another project, or to another field of the same project, the sealed value does not open.
+  const [other] = await db.insert(t.projects).values({ slug: 'outro', name: 'Outro', webhookSecret: 'x' }).returning();
+  const gh = rows.find((r) => r.name === 'github_token')!;
+  await db.insert(t.projectSecrets).values({ ...gh, projectId: other!.id });
+  assert.deepEqual(await loadIntegrations(db, other!.id, env), {});
+  await db.update(t.projectSecrets).set({ sealed: gh.sealed }).where(eq(t.projectSecrets.name, 'anthropic_api_key'));
+  assert.deepEqual(await loadIntegrations(db, project.id, env), { github_token: GH });
+  assert.deepEqual(await loadIntegrations(db, project.id, {} as NodeJS.ProcessEnv), {});
+  await deleteIntegration(db, project.id, 'github_token');
+  assert.deepEqual(await loadIntegrations(db, project.id, env), {});
 });
 
 test('a personal key is stored sealed, read back only by its owner, and turns on the personal provider', async () => {

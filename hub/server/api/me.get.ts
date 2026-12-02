@@ -17,8 +17,12 @@ export default defineEventHandler(async (event) => {
   }
   return {
     hub: env.name,
-    /** Nobody administers this hub yet: the first account created does. */
-    setup: account ? false : !(await hasAdmin(database.db)),
+    /**
+     * Nobody administers this hub yet. A hub by invitation asks every visitor for that first account;
+     * an open hub does not (each project has its own administrators), and whoever runs the server
+     * claims it at /entrar?instalar with AIGILE_SETUP_TOKEN.
+     */
+    setup: account || (await hasAdmin(database.db)) ? false : env.signup === 'open' ? 'on-request' as const : true,
     setupToken: Boolean(env.setupToken),
     notice: takeFlowCookie(event, 'aigile_notice') ?? null,
     person: account ? {

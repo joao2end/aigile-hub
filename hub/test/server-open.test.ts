@@ -55,6 +55,8 @@ test('an open hub: the home is the public page, anyone signs up and creates thei
   // A stale cookie (an old session, another database) is no session: still the public page.
   assert.match(await (await fetch(`${BASE}/`, { headers: { cookie: 'aigile_session=velho' } })).text(), /<title>Hub Aigile —/);
 
+  // An open hub does not ask visitors for the server's administrator; that account is made on request.
+  assert.equal((await (await fetch(`${BASE}/api/me`)).json()).setup, 'on-request');
   const admin = await post('/api/auth/setup', { name: 'Diana', email: 'diana@empresa.com', password: PASSWORD, setupToken: 'instalar' });
   assert.equal(admin.status, 200, await admin.clone().text());
 
@@ -89,6 +91,33 @@ test('an open hub: the home is the public page, anyone signs up and creates thei
   assert.equal((await providersOf()).find((p) => p.id === 'anthropic-own')!.unavailable, null);
   assert.equal((await fetch(`${BASE}/api/account/anthropic-key`, { method: 'DELETE', headers: { cookie: caio } })).status, 200);
   assert.match((await providersOf()).find((p) => p.id === 'anthropic-own')!.unavailable ?? '', /Informe a sua chave/);
+
+  // The project's own keys: set by whoever administers it, used by everyone in it, never sent back.
+  const slug = mine.projects[0].slug;
+  const integration = (body: unknown, cookie = caio) => fetch(`${BASE}/api/projects/${slug}/integrations`, { method: 'PUT', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify(body) });
+  assert.match((await providersOf()).find((p) => p.id === 'anthropic-project')!.unavailable ?? '', /administra o projeto/);
+  assert.equal((await integration({ name: 'anthropic_api_key', value: 'qualquer coisa' })).status, 400);
+  assert.equal((await integration({ name: 'outra', value: KEY })).status, 400);
+  assert.equal((await integration({ name: 'anthropic_api_key', value: KEY })).status, 200);
+  const GH = 'github_pat_' + 'Z'.repeat(40) + '9876';
+  assert.equal((await integration({ name: 'github_token', value: GH })).status, 200);
+  const listed = await (await fetch(`${BASE}/api/projects/${slug}/integrations`, { headers: { cookie: caio } })).text();
+  assert.ok(!listed.includes(KEY) && !listed.includes(GH) && listed.includes('sk-ant-…ABCD') && listed.includes('github_pat_…9876'));
+  assert.equal((await providersOf()).find((p) => p.id === 'anthropic-project')!.unavailable, null);
+  // Server-wide providers the server did not turn on are not offered at all.
+  assert.ok(!(await providersOf()).some((p) => p.id === 'anthropic' || p.id === 'openai' || p.id === 'claude-code'));
+
+  // Another account, in its own project, reaches nothing of Caio's: not the keys, not the project.
+  const bia = cookieOf(await post('/api/auth/register', { name: 'Bia', email: 'bia@terceira.com', password: PASSWORD }));
+  assert.equal((await post('/api/projects', { name: 'Projeto da Bia', repositories: [] }, bia)).status, 200);
+  assert.equal((await fetch(`${BASE}/api/projects/${slug}/integrations`, { headers: { cookie: bia } })).status, 404);
+  assert.equal((await integration({ name: 'anthropic_api_key', value: null }, bia)).status, 404);
+  assert.equal((await fetch(`${BASE}/api/state`, { headers: { cookie: bia, 'x-aigile-project': slug } })).status, 403);
+  const biaProject = (await (await fetch(`${BASE}/api/projects`, { headers: { cookie: bia } })).json()).projects;
+  assert.deepEqual(biaProject.map((p: any) => p.name), ['Projeto da Bia']);
+
+  assert.equal((await integration({ name: 'anthropic_api_key', value: null })).status, 200);
+  assert.match((await providersOf()).find((p) => p.id === 'anthropic-project')!.unavailable ?? '', /administra o projeto/);
 
   // The creator does not administer the hub: the list of accounts stays with the administrator.
   assert.equal((await fetch(`${BASE}/api/admin/people`, { headers: { cookie: caio } })).status, 403);

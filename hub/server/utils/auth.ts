@@ -1,6 +1,7 @@
 import type { H3Event } from 'h3';
 import { accountBySession, createSession, memberOf, type Account, type Member, type Project, type SignInVia } from '../core/auth.ts';
 import type { Hub } from '../core/hub.ts';
+import { loadIntegrations, type ProjectIntegrations } from '../core/integrations.ts';
 import { projectBySlug } from '../core/projects.ts';
 
 export const SESSION_COOKIE = 'aigile_session';
@@ -46,15 +47,16 @@ export async function sessionMember(event: H3Event): Promise<Member | undefined>
   return memberOf(database.db, account, requestedProject(event));
 }
 
-export type PersonInProject = Member & { hub: Hub };
+export type PersonInProject = Member & { hub: Hub; integrations: ProjectIntegrations };
 
 /** Who is asking, in which project, with the hub of that project. */
 export async function requirePerson(event: H3Event): Promise<PersonInProject> {
   await requireAccount(event);
   const member = await sessionMember(event);
   if (!member) throw createError({ statusCode: 403, statusMessage: requestedProject(event) ? 'Você não participa deste projeto.' : 'Você ainda não participa de nenhum projeto.' });
-  const { hubFor } = await useHub();
-  return { ...member, hub: hubFor(member.project) };
+  const { hubFor, database } = await useHub();
+  const integrations = await loadIntegrations(database.db, member.project.id);
+  return { ...member, integrations, hub: hubFor(member.project, integrations) };
 }
 
 export async function requireTeam(event: H3Event) {
@@ -71,7 +73,7 @@ export async function requireManager(event: H3Event, slug: string): Promise<{ ac
   const member = project ? await memberOf(database.db, account, project.slug) : undefined;
   // Someone outside the project learns nothing about it, not even that it exists.
   if (!project || (!account.isAdmin && !member)) throw createError({ statusCode: 404, statusMessage: 'Projeto não encontrado.' });
-  if (!account.isAdmin && !member?.manager) throw createError({ statusCode: 403, statusMessage: 'Só quem gerencia o projeto ou administra o hub altera isto.' });
+  if (!account.isAdmin && !member?.manager) throw createError({ statusCode: 403, statusMessage: 'Só quem administra o projeto altera isto.' });
   return { account, project };
 }
 

@@ -195,3 +195,12 @@ export const accountKeys = pgTable('account_keys', {
   hint: text('hint').notNull(),
   updatedAt: at('updated_at').notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.personId, t.provider] })]);
+
+export const projectSecrets = pgTable('project_secrets', {
+  projectId: integer('project_id').notNull().references(() => projects.id),
+  name: text('name').notNull(),
+  sealed: text('sealed').notNull(),
+  hint: text('hint').notNull(),
+  updatedBy: text('updated_by').notNull(),
+  updatedAt: at('updated_at').notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.projectId, t.name] })]);

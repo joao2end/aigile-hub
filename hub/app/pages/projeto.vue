@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// Settings of one project, for whoever manages it: name and repositories, the GitHub webhook, the
-// people and their invitations. ?p=<slug> opens a project other than the one this browser has open.
+// Settings of one project, for whoever administers it: name and repositories, its own keys
+// (ProjectIntegrations), the GitHub webhook, the people and their invitations. ?p=<slug> opens a project other than the one this browser has open.
 interface Member { id: number; name: string; email: string | null; githubLogin: string | null; role: 'team' | 'client'; function: string; manager: boolean; active: boolean }
 interface Invite { id: number; email: string | null; role: 'team' | 'client'; function: string | null; manager: boolean; createdBy: string; expiresAt: string }
 interface Settings {
   slug: string; name: string; repositories: { id: string; github: string; branch?: string }[];
-  webhook: { url: string; secret: string; events: string[] }; githubToken: boolean; members: Member[]; invites: Invite[];
+  webhook: { url: string; secret: string; events: string[] }; members: Member[]; invites: Invite[];
 }
 
 const { me, refresh: refreshMe } = useMe();
@@ -98,7 +98,7 @@ async function cancelInvite(i: Invite) {
     <template #body>
       <UAlert v-if="loadError" color="error" variant="subtle" icon="i-lucide-circle-alert" :description="(loadError.data as any)?.statusMessage ?? 'Projeto não encontrado.'" />
       <div v-else-if="data" class="mx-auto max-w-3xl space-y-6">
-        <PageIntro text="O que este projeto é para o hub: de quais repositórios ele lê o código e quem pode entrar. As mudanças valem na hora, sem reiniciar nada." />
+        <PageIntro text="O que este projeto é para o hub: de quais repositórios ele lê o código, com quais chaves, e quem pode entrar. As mudanças valem na hora, sem reiniciar nada." />
 
         <UCard>
           <template #header><p class="font-medium text-highlighted">Nome e repositórios</p></template>
@@ -114,11 +114,11 @@ async function cancelInvite(i: Invite) {
                 <UButton size="sm" color="neutral" variant="soft" icon="i-lucide-plus" label="Adicionar repositório" @click="general.repositories.push({ github: '', branch: '' })" />
               </div>
             </UFormField>
-            <UAlert v-if="!data.githubToken && data.repositories.length" color="warning" variant="subtle" icon="i-lucide-key-round" title="O servidor está sem GITHUB_TOKEN"
-              description="Sem o token, o hub só lê repositórios públicos, com o limite baixo de consultas do GitHub. Defina GITHUB_TOKEN no .env do servidor com um token só de leitura." />
             <UButton type="submit" :loading="saving" icon="i-lucide-save" label="Salvar" />
           </form>
         </UCard>
+
+        <ProjectIntegrations :slug="data.slug" :has-repositories="data.repositories.length > 0" />
 
         <UCard>
           <template #header><p class="font-medium text-highlighted">Webhook do GitHub</p></template>
@@ -153,7 +153,7 @@ async function cancelInvite(i: Invite) {
         <UCard :ui="{ body: 'p-0 sm:p-0' }">
           <template #header>
             <p class="font-medium text-highlighted">Pessoas</p>
-            <p class="text-sm text-muted">O acesso decide o que a pessoa alcança: o time vê tudo do projeto; o cliente só o canal dele. Quem gerencia altera esta página.</p>
+            <p class="text-sm text-muted">O acesso decide o que a pessoa alcança: o time vê tudo do projeto; o cliente só o canal dele. Quem administra o projeto altera esta página.</p>
           </template>
           <ul class="divide-y divide-default">
             <li v-for="m in members" :key="m.id" class="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center">
@@ -164,7 +164,7 @@ async function cancelInvite(i: Invite) {
               <USelect :model-value="m.role" :items="ROLES" size="sm" class="w-28" :aria-label="`Acesso de ${m.name}`" @update:model-value="(v: any) => updateMember(m, { role: v })" />
               <USelect v-if="m.role === 'team'" :model-value="m.function" :items="FUNCTIONS.includes(m.function) ? FUNCTIONS : [m.function, ...FUNCTIONS]" size="sm" class="w-56" :aria-label="`Função de ${m.name}`" @update:model-value="(v: any) => updateMember(m, { function: v })" />
               <span v-else class="hidden w-56 sm:block" />
-              <USwitch :model-value="m.manager" :disabled="m.role !== 'team'" label="Gerencia" size="sm" @update:model-value="(v: boolean) => updateMember(m, { manager: v })" />
+              <USwitch :model-value="m.manager" :disabled="m.role !== 'team'" label="Administra" size="sm" @update:model-value="(v: boolean) => updateMember(m, { manager: v })" />
               <UButton size="sm" color="error" variant="ghost" icon="i-lucide-user-minus" :aria-label="`Tirar ${m.name} do projeto`" @click="remove(m)" />
             </li>
             <li v-if="!members.length" class="px-4 py-6 text-center text-sm text-dimmed">Ninguém no projeto ainda. Convide a primeira pessoa abaixo.</li>
@@ -188,7 +188,7 @@ async function cancelInvite(i: Invite) {
             <UFormField label="Acesso"><USelect v-model="invite.role" :items="ROLES" class="w-full" /></UFormField>
             <UFormField v-if="invite.role === 'team'" label="Função"><USelect v-model="invite.function" :items="FUNCTIONS" class="w-full" /></UFormField>
             <div class="flex items-center justify-between gap-3 sm:col-span-2">
-              <USwitch v-model="invite.manager" :disabled="invite.role !== 'team'" label="Também gerencia o projeto" />
+              <USwitch v-model="invite.manager" :disabled="invite.role !== 'team'" label="Também administra o projeto" />
               <UButton type="submit" :loading="inviting" icon="i-lucide-user-plus" label="Convidar" />
             </div>
           </form>
@@ -202,7 +202,7 @@ async function cancelInvite(i: Invite) {
           <ul v-if="data.invites.length" class="mt-4 divide-y divide-default rounded-lg border border-default">
             <li v-for="i in data.invites" :key="i.id" class="flex items-center gap-3 px-3 py-2 text-sm">
               <UIcon name="i-lucide-mail" class="size-4 shrink-0 text-muted" />
-              <span class="min-w-0 flex-1 truncate">{{ i.email ?? 'link sem e-mail' }} <span class="text-muted">· {{ i.role === 'client' ? 'Cliente' : i.function }}{{ i.manager ? ' · gerencia' : '' }} · até {{ formatDate(i.expiresAt) }}</span></span>
+              <span class="min-w-0 flex-1 truncate">{{ i.email ?? 'link sem e-mail' }} <span class="text-muted">· {{ i.role === 'client' ? 'Cliente' : i.function }}{{ i.manager ? ' · administra' : '' }} · até {{ formatDate(i.expiresAt) }}</span></span>
               <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-x" label="Cancelar" @click="cancelInvite(i)" />
             </li>
           </ul>

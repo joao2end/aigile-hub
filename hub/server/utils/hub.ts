@@ -12,7 +12,7 @@
 //   AIGILE_SETUP_TOKEN     when set, creating the first (administrator) account asks for it
 //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET             Google OAuth client, for "Entrar com Google"
 //   NUXT_GITHUB_CLIENT_ID, NUXT_GITHUB_CLIENT_SECRET   GitHub OAuth app, for "Entrar com GitHub"
-//   GITHUB_TOKEN           read access to the repositories (repo tools)
+//   GITHUB_TOKEN           read access to the repositories, for projects that did not set their own
 //   GITHUB_WEBHOOK_SECRET  secret of the hub-wide webhook address (each project also has its own)
 //   AIGILE_ALLOWED_ORIGINS browser origins allowed besides the hub's own
 //   AIGILE_PLAYBOOKS       playbooks folder (default ../kit/hub/playbooks)
@@ -25,7 +25,9 @@
 //   AIGILE_DEV_LOGIN=1     sign in by choosing a name, only from this machine (development)
 //   AIGILE_DEMO_LOGIN=1    sign in by choosing a name from anywhere: only for a public demo hub with
 //                          seeded, throwaway data (it does not turn on the local Claude Code agent)
-//   ANTHROPIC_API_KEY, AIGILE_AGENT_*  providers of the chat agent (server/core/agent)
+//   AIGILE_SECRET_KEY      master key (32+ characters) that seals the keys people and projects store
+//   ANTHROPIC_API_KEY, AIGILE_AGENT_*  server-wide providers of the chat agent (server/core/agent);
+//                          an open hub leaves them unset and each project sets its own key
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { H3Event } from 'h3';
@@ -37,14 +39,15 @@ import { openDatabase, type Database } from '../core/db.ts';
 import { Hub, writeAudit, type AuditEntry, type HubProject } from '../core/hub.ts';
 import { createProject, firstProject, updateProject } from '../core/projects.ts';
 import { importFolder } from '../core/seed.ts';
+import type { ProjectIntegrations } from '../core/integrations.ts';
 
 export interface HubRuntime {
   database: Database;
   now: () => Date;
   /** The harness a new project starts with. */
   harnessTemplate: string;
-  /** The hub of one project (cheap: built per request). */
-  hubFor(project: HubProject): Hub;
+  /** The hub of one project (cheap: built per request), with the project's own GitHub token if it has one. */
+  hubFor(project: HubProject, integrations?: ProjectIntegrations): Hub;
   /** A line of the audit that belongs to no project (sign-ins, accounts, projects), or to the one given. */
   audit(entry: AuditEntry): Promise<void>;
   env: {
@@ -122,12 +125,16 @@ async function openHub(): Promise<HubRuntime> {
   const harnessTemplate = existsSync(templatePath) ? readFileSync(templatePath, 'utf8') : '';
 
   const playbooks = loadPlaybooks(env.AIGILE_PLAYBOOKS ? fromCwd(env.AIGILE_PLAYBOOKS) : fromCwd('../kit/hub/playbooks'));
-  const github = (createGitHub as (o: { token?: string }) => unknown)({ token: env.GITHUB_TOKEN });
+  const makeGitHub = createGitHub as (o: { token?: string }) => unknown;
+  const github = makeGitHub({ token: env.GITHUB_TOKEN });
   return {
     database,
     now,
     harnessTemplate,
-    hubFor: (project) => new Hub({ database, project: { id: project.id, name: project.name, repositories: project.repositories }, playbooks, github, now }),
+    hubFor: (project, integrations) => new Hub({
+      database, project: { id: project.id, name: project.name, repositories: project.repositories }, playbooks, now,
+      github: integrations?.github_token ? makeGitHub({ token: integrations.github_token }) : github,
+    }),
     audit: (entry) => writeAudit(db, entry, now()),
     env: {
       name: env.AIGILE_HUB_NAME?.trim() || 'Hub Aigile',

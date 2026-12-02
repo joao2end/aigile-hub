@@ -274,4 +274,21 @@ create table account_keys (
 );
 `,
   },
+  {
+    version: 6,
+    name: 'project_secrets',
+    // Each project's own integrations (GitHub token, Anthropic key), set by whoever administers the
+    // project and sealed like account_keys, bound to the project and to the integration's name.
+    sql: `
+create table project_secrets (
+  project_id integer not null references projects(id),
+  name text not null,
+  sealed text not null,
+  hint text not null,
+  updated_by text not null,
+  updated_at timestamptz not null default now(),
+  primary key (project_id, name)
+);
+`,
+  },
 ];

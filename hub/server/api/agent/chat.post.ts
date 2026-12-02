@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
   const { database } = await useHub();
   let conv;
   try {
-    conv = await openConversation(database.db, person.project.id, person.caller, body.conversationId || undefined, body.provider || undefined, { anthropic: await loadKey(database.db, person.id) });
+    conv = await openConversation(database.db, person.project.id, person.caller, body.conversationId || undefined, body.provider || undefined, { anthropic: await loadKey(database.db, person.id), project: person.integrations.anthropic_api_key });
   } catch (err) {
     if (err instanceof AgentError) throw createError({ statusCode: err.status, statusMessage: err.message });
     throw err;

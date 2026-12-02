@@ -11,7 +11,6 @@ export default defineEventHandler(async (event) => {
     name: project.name,
     repositories: project.repositories,
     webhook: { url: `${await publicUrl(event)}/api/github/webhook/${project.slug}`, secret: project.webhookSecret, events: ['pull_request', 'push', 'check_run', 'check_suite'] },
-    githubToken: Boolean(process.env.GITHUB_TOKEN),
     members: await membersOf(database.db, project.id),
     invites: invites.map((i) => ({ id: i.id, email: i.email, role: i.role, function: i.function, manager: i.manager, createdBy: i.createdBy, expiresAt: i.expiresAt })),
     signup: env.signup,

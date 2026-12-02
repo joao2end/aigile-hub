@@ -4,6 +4,7 @@
 import type { H3Event } from 'h3';
 import { memberByApiToken } from '../core/auth.ts';
 import { ACCESS } from '../core/hub.ts';
+import { loadIntegrations } from '../core/integrations.ts';
 
 const MAX_BODY = 1024 * 1024;
 
@@ -27,7 +28,7 @@ export async function handleMcp(event: H3Event, kind: string) {
     setResponseStatus(event, 400);
     return { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } };
   }
-  const hub = hubFor(person.project);
+  const hub = hubFor(person.project, await loadIntegrations(database.db, person.project.id));
   const batch = Array.isArray(message);
   const replies = [];
   for (const msg of batch ? message : [message]) {

@@ -31,6 +31,21 @@ export function personalAnthropicProvider(apiKey: string | undefined, keysEnable
   };
 }
 
+/**
+ * Claude with the project's own Anthropic key, set by whoever administers the project (sealed in
+ * project_secrets, see integrations.ts). Usage is billed to the project's Anthropic account.
+ */
+export function projectAnthropicProvider(apiKey: string | undefined, keysEnabled: boolean, env = process.env): Provider {
+  const model = env.AIGILE_AGENT_ANTHROPIC_MODEL || 'claude-opus-5-5';
+  return {
+    id: 'anthropic-project',
+    label: 'Claude (chave do projeto)',
+    model,
+    unavailable: () => (!keysEnabled ? 'Este hub não guarda chaves (falta AIGILE_SECRET_KEY no servidor).' : apiKey ? undefined : 'Quem administra o projeto ainda não informou a chave da Anthropic do projeto.'),
+    createSession: (state) => new AnthropicSession(model, state, apiKey),
+  };
+}
+
 class AnthropicSession implements ProviderSession {
   private client: Anthropic;
   private messages: Anthropic.Beta.BetaMessageParam[] = [];

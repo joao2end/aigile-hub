@@ -79,8 +79,11 @@ async function remove() {
       <div class="flex items-start gap-3">
         <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><UIcon name="i-lucide-key-round" class="size-5" /></span>
         <div class="min-w-0">
-          <h3 class="font-semibold text-highlighted">Aqui no navegador, com a sua chave da Anthropic</h3>
-          <p class="mt-1 text-sm text-muted">O consumo é cobrado na sua conta da Anthropic. A chave fica cifrada no servidor (AES-256-GCM), nunca volta para o navegador e só é aberta para chamar o modelo nas suas conversas. Você pode apagá-la a qualquer momento.</p>
+          <h3 class="font-semibold text-highlighted">Aqui no navegador, com uma chave da Anthropic</h3>
+          <p class="mt-1 text-sm text-muted">
+            <template v-if="me?.person?.manager">Para todo o time usar o chat, informe a chave do projeto em <ULink to="/projeto" class="text-primary underline underline-offset-2">Projeto › Integrações</ULink>. </template>
+            <template v-else>Quem administra o projeto pode informar uma chave do projeto, que serve a todo o time. </template>
+            Ou use a sua própria chave, abaixo: o consumo é cobrado na sua conta da Anthropic. A chave fica cifrada no servidor (AES-256-GCM), nunca volta para o navegador e só é aberta para chamar o modelo nas suas conversas. Você pode apagá-la a qualquer momento.</p>
         </div>
       </div>
       <p v-if="!keyInfo.enabled" class="mt-4 text-sm text-muted">Este hub não está configurado para guardar chaves pessoais.</p>

@@ -6,7 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Db } from '../db.ts';
 import type { Caller, Hub } from '../hub.ts';
-import { anthropicProvider, describeAnthropicError, personalAnthropicProvider } from './anthropic.ts';
+import { anthropicProvider, describeAnthropicError, personalAnthropicProvider, projectAnthropicProvider } from './anthropic.ts';
 import { personalKeysEnabled } from './keys.ts';
 import { claudeCodeProvider } from './claude-code.ts';
 import { openaiProvider } from './openai.ts';
@@ -32,16 +32,22 @@ export interface Conversation {
 /** Conversations in use; the database has all of them. */
 const live = new Map<string, Conversation>();
 
-/** What a person brings to the chat: for now, their own Anthropic key, already opened. */
-export interface PersonalKeys { anthropic?: string }
+/** The keys a conversation may use, already opened: the project's (set by its administrators) and the person's own. */
+export interface PersonalKeys { anthropic?: string; project?: string }
+
+/** Providers that only the server's environment turns on; the list hides them while they are off. */
+const SERVER_ONLY = new Set(['anthropic', 'claude-code', 'openai']);
 
 /** Read from the environment on each call, so a changed setting needs no restart of this module. */
-export function providers(personal: PersonalKeys = {}): Provider[] {
-  return [anthropicProvider(), personalAnthropicProvider(personal.anthropic, personalKeysEnabled()), claudeCodeProvider(), openaiProvider()];
+export function providers(keys: PersonalKeys = {}): Provider[] {
+  const sealing = personalKeysEnabled();
+  return [projectAnthropicProvider(keys.project, sealing), personalAnthropicProvider(keys.anthropic, sealing), anthropicProvider(), claudeCodeProvider(), openaiProvider()];
 }
 
-export function listProviders(personal: PersonalKeys = {}) {
-  return providers(personal).map((p) => ({ id: p.id, label: p.label, model: p.model, unavailable: p.unavailable() ?? null }));
+export function listProviders(keys: PersonalKeys = {}) {
+  return providers(keys)
+    .map((p) => ({ id: p.id, label: p.label, model: p.model, unavailable: p.unavailable() ?? null }))
+    .filter((p) => !(SERVER_ONLY.has(p.id) && p.unavailable));
 }
 
 function sweep() {
