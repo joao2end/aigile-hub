@@ -10,7 +10,7 @@
 # compose network: people download through the hub, which checks who may see each file.
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:17.12-alpine
     environment:
       POSTGRES_USER: aigile
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aigile}
@@ -34,8 +34,37 @@ services:
       AIGILE_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-aigile-minio}
     # This machine only by default. AIGILE_BIND=0.0.0.0 opens the port to the network (plain HTTP).
     ports: ["${AIGILE_BIND:-127.0.0.1}:${AIGILE_PORT:-3000}:3000"]
-    depends_on: { db: { condition: service_healthy }, minio: { condition: service_healthy } }
+    depends_on:
+      db: { condition: service_healthy }
+      minio: { condition: service_healthy }
+      import: { condition: service_completed_successfully, required: false }
     restart: unless-stopped
+
+  # Moves a hub that already runs on another Postgres into this one, before the hub starts: set
+  # AIGILE_IMPORT_FROM (postgres://user:password@host:port/db) and COMPOSE_PROFILES=import, start,
+  # then remove both. It copies only into an empty database; with data already here it does nothing.
+  # When the source Postgres is reachable only on another Docker network (another stack, or a
+  # database service of Dokploy on dokploy-network), name it in AIGILE_IMPORT_NETWORK.
+  import:
+    image: postgres:17.12-alpine
+    profiles: [import]
+    environment:
+      SOURCE: ${AIGILE_IMPORT_FROM:-}
+      TARGET: postgres://aigile:${POSTGRES_PASSWORD:-aigile}@db:5432/aigile_hub
+    command:
+      - sh
+      - -c
+      - |
+        set -eu
+        [ -n "$$SOURCE" ] || { echo "AIGILE_IMPORT_FROM vazio: nada a importar."; exit 1; }
+        if [ "$$(psql "$$TARGET" -tAc "select count(*) from information_schema.tables where table_schema = 'public'")" != 0 ]; then
+          echo "O banco deste hub já tem dados: nada importado."; exit 0
+        fi
+        pg_dump --no-owner --no-acl "$$SOURCE" | psql "$$TARGET" -q -o /dev/null -v ON_ERROR_STOP=1
+        echo "Importado: $$(psql "$$TARGET" -tAc 'select count(*) from people') contas, $$(psql "$$TARGET" -tAc 'select count(*) from projects') projetos."
+    networks: [default, import-source]
+    depends_on: { db: { condition: service_healthy } }
+    restart: "no"
 
   # Object storage for attachments. The S3 API (9000) and the web console (9001) answer only on this
   # machine; set MINIO_BIND=0.0.0.0 to reach them from the network. A hub run with `pnpm dev` on
@@ -65,6 +94,12 @@ services:
     volumes: [caddydata:/data, caddyconfig:/config]
     depends_on: [hub]
     restart: unless-stopped
+
+networks:
+  # Used only by the import service (profile import); see AIGILE_IMPORT_NETWORK above.
+  import-source:
+    external: true
+    name: ${AIGILE_IMPORT_NETWORK:-bridge}
 
 volumes:
   hubdata:
