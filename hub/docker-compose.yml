@@ -10,7 +10,7 @@
 # compose network: people download through the hub, which checks who may see each file.
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:17.12-alpine
     environment:
       POSTGRES_USER: aigile
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aigile}
@@ -46,7 +46,7 @@ services:
   # When the source Postgres is reachable only on another Docker network (another stack, or a
   # database service of Dokploy on dokploy-network), name it in AIGILE_IMPORT_NETWORK.
   import:
-    image: postgres:17-alpine
+    image: postgres:17.12-alpine
     profiles: [import]
     environment:
       SOURCE: ${AIGILE_IMPORT_FROM:-}
