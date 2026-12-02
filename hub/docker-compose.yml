@@ -43,6 +43,8 @@ services:
   # Moves a hub that already runs on another Postgres into this one, before the hub starts: set
   # AIGILE_IMPORT_FROM (postgres://user:password@host:port/db) and COMPOSE_PROFILES=import, start,
   # then remove both. It copies only into an empty database; with data already here it does nothing.
+  # When the source Postgres is reachable only on another Docker network (another stack, or a
+  # database service of Dokploy on dokploy-network), name it in AIGILE_IMPORT_NETWORK.
   import:
     image: postgres:17-alpine
     profiles: [import]
@@ -60,6 +62,7 @@ services:
         fi
         pg_dump --no-owner --no-acl "$$SOURCE" | psql "$$TARGET" -q -o /dev/null -v ON_ERROR_STOP=1
         echo "Importado: $$(psql "$$TARGET" -tAc 'select count(*) from people') contas, $$(psql "$$TARGET" -tAc 'select count(*) from projects') projetos."
+    networks: [default, import-source]
     depends_on: { db: { condition: service_healthy } }
     restart: "no"
 
@@ -91,6 +94,12 @@ services:
     volumes: [caddydata:/data, caddyconfig:/config]
     depends_on: [hub]
     restart: unless-stopped
+
+networks:
+  # Used only by the import service (profile import); see AIGILE_IMPORT_NETWORK above.
+  import-source:
+    external: true
+    name: ${AIGILE_IMPORT_NETWORK:-bridge}
 
 volumes:
   hubdata:
