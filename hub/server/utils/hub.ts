@@ -6,6 +6,8 @@
 //   AIGILE_PUBLIC_URL      the address people use (https://hub.example.com): OAuth callbacks, MCP config
 //   AIGILE_HUB_NAME        the name on the sign-in page (default Hub Aigile)
 //   AIGILE_SIGNUP          invite (default): an account needs an invitation; open: anyone creates one
+//   AIGILE_PROJECT_CREATION admin (default): only whoever administers the hub creates projects;
+//                          anyone: every signed-in account creates its own (up to AIGILE_PROJECTS_PER_ACCOUNT, default 5)
 //   AIGILE_ALLOWED_DOMAINS e-mail domains whose Google accounts may sign up without an invitation
 //   AIGILE_SETUP_TOKEN     when set, creating the first (administrator) account asks for it
 //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET             Google OAuth client, for "Entrar com Google"
@@ -49,6 +51,8 @@ export interface HubRuntime {
     name: string;
     publicUrl: string;
     signup: Signup;
+    projectCreation: 'admin' | 'anyone';
+    projectsPerAccount: number;
     allowedDomains: string[];
     setupToken: string;
     devLogin: boolean;
@@ -129,6 +133,8 @@ async function openHub(): Promise<HubRuntime> {
       name: env.AIGILE_HUB_NAME?.trim() || 'Hub Aigile',
       publicUrl: (env.AIGILE_PUBLIC_URL ?? '').trim().replace(/\/+$/, ''),
       signup: env.AIGILE_SIGNUP === 'open' ? 'open' : 'invite',
+      projectCreation: env.AIGILE_PROJECT_CREATION === 'anyone' ? 'anyone' : 'admin',
+      projectsPerAccount: Math.max(1, Number(env.AIGILE_PROJECTS_PER_ACCOUNT) || 5),
       allowedDomains: list(env.AIGILE_ALLOWED_DOMAINS).map((d) => d.toLowerCase().replace(/^@/, '')),
       setupToken: env.AIGILE_SETUP_TOKEN ?? '',
       devLogin: env.AIGILE_DEV_LOGIN === '1',

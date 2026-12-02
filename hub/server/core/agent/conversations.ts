@@ -6,7 +6,8 @@
 import { randomUUID } from 'node:crypto';
 import type { Db } from '../db.ts';
 import type { Caller, Hub } from '../hub.ts';
-import { anthropicProvider, describeAnthropicError } from './anthropic.ts';
+import { anthropicProvider, describeAnthropicError, personalAnthropicProvider } from './anthropic.ts';
+import { personalKeysEnabled } from './keys.ts';
 import { claudeCodeProvider } from './claude-code.ts';
 import { openaiProvider } from './openai.ts';
 import { appendMessage, createConversation, findConversation, saveProviderState } from './store.ts';
@@ -31,13 +32,16 @@ export interface Conversation {
 /** Conversations in use; the database has all of them. */
 const live = new Map<string, Conversation>();
 
+/** What a person brings to the chat: for now, their own Anthropic key, already opened. */
+export interface PersonalKeys { anthropic?: string }
+
 /** Read from the environment on each call, so a changed setting needs no restart of this module. */
-export function providers(): Provider[] {
-  return [anthropicProvider(), claudeCodeProvider(), openaiProvider()];
+export function providers(personal: PersonalKeys = {}): Provider[] {
+  return [anthropicProvider(), personalAnthropicProvider(personal.anthropic, personalKeysEnabled()), claudeCodeProvider(), openaiProvider()];
 }
 
-export function listProviders() {
-  return providers().map((p) => ({ id: p.id, label: p.label, model: p.model, unavailable: p.unavailable() ?? null }));
+export function listProviders(personal: PersonalKeys = {}) {
+  return providers(personal).map((p) => ({ id: p.id, label: p.label, model: p.model, unavailable: p.unavailable() ?? null }));
 }
 
 function sweep() {
@@ -57,7 +61,7 @@ export class AgentError extends Error {
  * The caller's conversation in one project (from memory or from the database), or a new one on the
  * chosen provider. A conversation never leaves the project it started in.
  */
-export async function openConversation(db: Db, projectId: number, caller: Caller, id: string | undefined, providerId: string | undefined): Promise<Conversation> {
+export async function openConversation(db: Db, projectId: number, caller: Caller, id: string | undefined, providerId: string | undefined, personal: PersonalKeys = {}): Promise<Conversation> {
   sweep();
   if (id) {
     const found = live.get(id);
@@ -71,7 +75,7 @@ export async function openConversation(db: Db, projectId: number, caller: Caller
     const saved = await findConversation(db, id);
     if (!saved || saved.projectId !== projectId) throw new AgentError(404, 'Conversa não encontrada.');
     if (saved.person !== caller.name) throw new AgentError(403, 'Esta conversa é de outra pessoa.');
-    const provider = providers().find((p) => p.id === saved.provider);
+    const provider = providers(personal).find((p) => p.id === saved.provider);
     if (!provider) throw new AgentError(400, `O provedor ${saved.provider} desta conversa não existe mais no hub.`);
     const reason = provider.unavailable();
     if (reason) throw new AgentError(400, `Esta conversa usa ${provider.label}, que não está disponível agora. ${reason}`);
@@ -79,7 +83,8 @@ export async function openConversation(db: Db, projectId: number, caller: Caller
     live.set(conv.id, conv);
     return conv;
   }
-  const provider = providers().find((p) => p.id === providerId) ?? providers().find((p) => !p.unavailable());
+  const all = providers(personal);
+  const provider = all.find((p) => p.id === providerId) ?? all.find((p) => !p.unavailable());
   if (!provider) throw new AgentError(400, 'Nenhum provedor de IA está configurado no hub.');
   const reason = provider.unavailable();
   if (reason) throw new AgentError(400, reason);

@@ -5,7 +5,7 @@ import { listProjects } from '../../core/projects.ts';
 
 export default defineEventHandler(async (event) => {
   const account = await requireAccount(event);
-  const { database } = await useHub();
+  const { database, env } = await useHub();
   const mine = await membershipsOf(database.db, account.id);
   const rows = mine.map((m) => ({ slug: m.project.slug, name: m.project.name, repositories: m.project.repositories.length, member: true, role: m.role as string | null, function: m.function as string | null, manager: m.manager || account.isAdmin }));
   if (account.isAdmin) {
@@ -13,5 +13,5 @@ export default defineEventHandler(async (event) => {
       if (!rows.some((r) => r.slug === p.slug)) rows.push({ slug: p.slug, name: p.name, repositories: p.repositories.length, member: false, role: null, function: null, manager: true });
     }
   }
-  return { projects: rows.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')), canCreate: account.isAdmin };
+  return { projects: rows.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')), canCreate: account.isAdmin || env.projectCreation === 'anyone' };
 });

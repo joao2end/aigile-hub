@@ -26,6 +26,14 @@ export async function requireAdmin(event: H3Event) {
   return account;
 }
 
+/** Whoever may create a project: the hub's administrators, or every account when the hub allows it. */
+export async function requireProjectCreator(event: H3Event) {
+  const account = await requireAccount(event);
+  const { env } = await useHub();
+  if (!account.isAdmin && env.projectCreation !== 'anyone') throw createError({ statusCode: 403, statusMessage: 'Só quem administra o hub cria projetos.' });
+  return account;
+}
+
 /** The project a request is about: the interface sends its slug in a header (a query on streams and links). */
 export const requestedProject = (event: H3Event) =>
   String(getRequestHeader(event, 'x-aigile-project') ?? getQuery(event).project ?? '').trim() || undefined;

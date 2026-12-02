@@ -373,7 +373,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       <a href="#instalar">Instalar</a>
       <a href="#seu-hub">Seu hub</a>
     </nav>
-    <a class="btn btn-primary" href="/">Testar o hub</a>
+    <a class="btn btn-primary" href="/entrar">Entrar</a>
   </div>
 </header>
 
@@ -385,7 +385,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
         <h1 id="h-hero">O lugar único do time, aberto a qualquer assistente de IA</h1>
         <p class="lede">O hub guarda a fila, as intenções, as decisões, os check-ins, o harness e o que o cliente disse. Cada pessoa trabalha com o assistente que já usa, ligado ao hub pelo MCP, e o hub cobra as regras do Aigile em cada chamada. Esta página mostra como ele é montado e como pôr um no ar.</p>
         <div class="ctas">
-          <a class="btn btn-primary" href="/">Entrar na demonstração <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-primary" href="/entrar?conta=nova">Criar conta e projeto <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <a class="btn btn-ghost" href="#instalar">Instalar o seu <svg aria-hidden="true"><use href="#i-down"/></svg></a>
         </div>
         <p class="proposal"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>O hub é uma sugestão de implementação do Aigile, que ainda é uma proposta: nenhum time o usou no dia a dia. Os testes automatizados passam; o uso real ainda precisa ser medido.</span></p>
@@ -556,7 +556,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
             <li class="rv"><span>Quem abre o link escolhe o <b>nome</b> com que aparece nos registros e uma senha de pelo menos dez caracteres, ou entra com Google. O nome não muda depois, porque é ele que identifica a pessoa no histórico.</span></li>
             <li class="rv"><span>Cada pessoa cria o próprio <b>token de IA</b> e liga o assistente da sua máquina.</span></li>
           </ol>
-          <p class="must rv">Por padrão, só entra quem foi convidado. <code>AIGILE_SIGNUP=open</code> deixa qualquer pessoa criar conta, mas a conta não alcança nenhum projeto até alguém a colocar em um. Contas Google de domínios listados em <code>AIGILE_ALLOWED_DOMAINS</code> entram sem convite.</p>
+          <p class="must rv">Por padrão, só entra quem foi convidado e só quem administra o hub cria projetos. <code>AIGILE_SIGNUP=open</code> deixa qualquer pessoa criar conta, e <code>AIGILE_PROJECT_CREATION=anyone</code> deixa cada conta criar os próprios projetos, até cinco por conta (<code>AIGILE_PROJECTS_PER_ACCOUNT</code>). Este endereço usa as duas. Contas Google de domínios listados em <code>AIGILE_ALLOWED_DOMAINS</code> entram sem convite.</p>
         </div>
         <div>
           <h3 class="rv" style="font-size:19px">Quem responde pelo quê</h3>
@@ -682,7 +682,7 @@ pnpm --dir hub demo</div></div>
           <div class="code"><div class="term">docker build -f hub/Dockerfile -t aigile-hub .
 docker run -d -p 3000:3000 \
   -v aigile-data:/data aigile-hub</div></div>
-          <p>Defina ao menos <code>AIGILE_PUBLIC_URL</code> e <code>AIGILE_SETUP_TOKEN</code>, e <code>DATABASE_URL</code> se houver um Postgres. A demonstração deste endereço roda assim, num Dokploy.</p>
+          <p>Defina ao menos <code>AIGILE_PUBLIC_URL</code> e <code>AIGILE_SETUP_TOKEN</code>, e <code>DATABASE_URL</code> se houver um Postgres. Este endereço roda assim, num Dokploy, com um Postgres ao lado.</p>
         </div>
       </div>
 
@@ -730,11 +730,11 @@ docker run -d -p 3000:3000 \
   <section class="close" aria-labelledby="h-close">
     <div class="wrap">
       <div>
-        <h2 id="h-close">Entre no hub de demonstração</h2>
-        <p>Escolha uma pessoa de um time fictício, do time ou o cliente, e use o hub como ela usaria: o laço, os ritos, o histórico, as ferramentas e os tokens de IA. Os dados são de exemplo e voltam ao estado inicial todo dia.</p>
+        <h2 id="h-close">Crie seu projeto neste hub</h2>
+        <p>Crie uma conta, cadastre o projeto com os repositórios do GitHub, convide o time e o cliente e ligue o assistente de cada pessoa pelo token. Cada projeto fica isolado dos outros. Este hub é mantido como experimento, sem garantia de disponibilidade nem cópia de segurança contratada: para um time que depende dele, instale o seu.</p>
       </div>
       <div class="ctas">
-        <a class="btn btn-primary" href="/">Testar o hub <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-primary" href="/entrar?conta=nova">Criar conta <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-ghost" href="https://github.com/joao2end/aigile-hub">Código no GitHub</a>
       </div>
     </div>

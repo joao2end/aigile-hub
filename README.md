@@ -8,8 +8,8 @@ regras do framework em cada chamada.
 É uma sugestão de implementação. O framework pede só as cinco condições do capítulo 10 do livro,
 e cada time pode montar o próprio hub.
 
-- Guia completo (peças, MCP, contas, dados, arquitetura, instalação): https://aigile-hub.2-end.online/guia/
-- Demonstração com um time fictício: https://aigile-hub.2-end.online
+- Guia completo (peças, MCP, contas, dados, arquitetura, instalação): https://aigile-hub.2-end.online
+- Hub aberto para criar conta e projeto: https://aigile-hub.2-end.online/entrar?conta=nova
 
 ## O que há aqui
 

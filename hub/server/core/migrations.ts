@@ -258,4 +258,20 @@ alter table agent_conversations add column project_id integer not null default 1
 alter table agent_conversations alter column project_id drop default;
 `,
   },
+  {
+    version: 5,
+    name: 'account_keys',
+    // Each account's own key for a model provider, sealed with the server's AIGILE_SECRET_KEY
+    // (server/core/secrets.ts). Only the sealed text and a hint of the last characters are kept.
+    sql: `
+create table account_keys (
+  person_id integer not null references people(id),
+  provider text not null,
+  sealed text not null,
+  hint text not null,
+  updated_at timestamptz not null default now(),
+  primary key (person_id, provider)
+);
+`,
+  },
 ];

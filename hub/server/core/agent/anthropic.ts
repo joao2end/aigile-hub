@@ -16,14 +16,30 @@ export function anthropicProvider(env = process.env): Provider {
   };
 }
 
+/**
+ * Claude with the person's own Anthropic key (sealed in the hub, see keys.ts). The key is passed in
+ * already opened, for this request only; usage is billed to the person's Anthropic account.
+ */
+export function personalAnthropicProvider(apiKey: string | undefined, keysEnabled: boolean, env = process.env): Provider {
+  const model = env.AIGILE_AGENT_ANTHROPIC_MODEL || 'claude-opus-5-5';
+  return {
+    id: 'anthropic-own',
+    label: 'Claude com a sua chave',
+    model,
+    unavailable: () => (!keysEnabled ? 'Este hub não guarda chaves pessoais (falta AIGILE_SECRET_KEY no servidor).' : apiKey ? undefined : 'Informe a sua chave da API da Anthropic para usar o assistente aqui.'),
+    createSession: (state) => new AnthropicSession(model, state, apiKey),
+  };
+}
+
 class AnthropicSession implements ProviderSession {
-  private client = new Anthropic();
+  private client: Anthropic;
   private messages: Anthropic.Beta.BetaMessageParam[] = [];
 
   private model: string;
 
-  constructor(model: string, state?: unknown) {
+  constructor(model: string, state?: unknown, apiKey?: string) {
     this.model = model;
+    this.client = apiKey ? new Anthropic({ apiKey, authToken: null }) : new Anthropic();
     const saved = (state as { messages?: unknown } | undefined)?.messages;
     if (Array.isArray(saved)) this.messages = saved as Anthropic.Beta.BetaMessageParam[];
   }

@@ -1,5 +1,6 @@
 // One turn of the chat with the hub's agent, answered as server-sent events (see AgentEvent).
 import { AgentError, detach, openConversation, runTurn } from '../../core/agent/conversations.ts';
+import { loadKey } from '../../core/agent/keys.ts';
 import type { AgentEvent } from '../../core/agent/types.ts';
 
 const MAX_MESSAGE = 8000;
@@ -14,7 +15,7 @@ export default defineEventHandler(async (event) => {
   const { database } = await useHub();
   let conv;
   try {
-    conv = await openConversation(database.db, person.project.id, person.caller, body.conversationId || undefined, body.provider || undefined);
+    conv = await openConversation(database.db, person.project.id, person.caller, body.conversationId || undefined, body.provider || undefined, { anthropic: await loadKey(database.db, person.id) });
   } catch (err) {
     if (err instanceof AgentError) throw createError({ statusCode: err.status, statusMessage: err.message });
     throw err;

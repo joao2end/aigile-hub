@@ -31,7 +31,8 @@ onMounted(async () => {
       linkError.value = err?.data?.statusMessage ?? 'Este link não vale mais.';
     }
   }
-  mode.value = me.value?.setup ? 'setup' : link.value?.kind === 'reset' ? 'reset' : link.value?.kind === 'invite' ? 'register' : 'login';
+  const wantsAccount = route.query.conta === 'nova' && me.value?.login.signup === 'open';
+  mode.value = me.value?.setup ? 'setup' : link.value?.kind === 'reset' ? 'reset' : link.value?.kind === 'invite' || wantsAccount ? 'register' : 'login';
 });
 
 const title = computed(() => ({
@@ -190,7 +191,7 @@ async function devLogin(name: string) {
           </template>
         </div>
       </UCard>
-      <p class="text-center text-xs text-dimmed">Este hub é uma sugestão de implementação do Aigile. Cada time pode montar o seu. <a href="/guia/" class="text-primary underline underline-offset-2">Como ele funciona e como instalar</a></p>
+      <p class="text-center text-xs text-dimmed">Este hub é uma sugestão de implementação do Aigile. Cada time pode montar o seu. <a href="/guia" class="text-primary underline underline-offset-2">Como ele funciona e como instalar</a></p>
     </div>
   </div>
 </template>

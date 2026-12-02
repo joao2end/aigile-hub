@@ -186,3 +186,12 @@ export const agentMessages = pgTable('agent_messages', {
   stopped: boolean('stopped').notNull().default(false),
   at: at('at').notNull().defaultNow(),
 });
+
+/** Each account's own key for a model provider, sealed (server/core/secrets.ts). */
+export const accountKeys = pgTable('account_keys', {
+  personId: integer('person_id').notNull().references(() => people.id),
+  provider: text('provider').notNull(),
+  sealed: text('sealed').notNull(),
+  hint: text('hint').notNull(),
+  updatedAt: at('updated_at').notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.personId, t.provider] })]);

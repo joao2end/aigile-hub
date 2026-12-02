@@ -139,7 +139,10 @@ vez. Usar o link encerra as outras sessões da conta. Depois de oito senhas erra
 e-mail vindas do mesmo endereço, o hub para de conferir por quinze minutos.
 
 `AIGILE_SIGNUP=open` deixa qualquer pessoa criar conta. A conta existe, mas não alcança nenhum
-projeto até alguém a colocar em um.
+projeto até alguém a colocar em um, a menos que o hub também deixe cada conta criar os próprios
+projetos com `AIGILE_PROJECT_CREATION=anyone`. Nesse caso quem cria o projeto passa a gerenciá-lo
+e convida as pessoas, e cada conta cria até `AIGILE_PROJECTS_PER_ACCOUNT` projetos (padrão 5).
+As duas juntas servem a um hub aberto, como o de https://aigile-hub.2-end.online.
 
 ## Projetos
 
@@ -300,7 +303,7 @@ interrompe a resposta: ela termina no servidor e aparece ao reabrir a conversa; 
 precisaria de permissão nesse meio tempo é recusada, porque não há quem autorize. Cada pessoa vê
 só as próprias conversas, na lista da página, e o endereço (`?c=`) reabre a conversa.
 
-Três provedores, escolhidos no topo da página:
+Três provedores configurados no servidor, escolhidos no topo da página:
 
 | Provedor | Como ligar |
 |---|---|
@@ -310,6 +313,15 @@ Três provedores, escolhidos no topo da página:
 
 Num hub aberto para várias pessoas, o Claude Code local gasta a assinatura de quem está logado na
 máquina do servidor: ligue só se for essa a intenção.
+
+Há um quarto caminho, **Claude com a sua chave**: cada pessoa informa a própria chave da API da
+Anthropic na página do assistente, e o consumo vai para a conta dela. O hub confere a chave com a
+Anthropic, guarda só o texto cifrado (AES-256-GCM, tabela `account_keys`, preso à conta) com uma
+chave mestra que fica no ambiente do servidor, `AIGILE_SECRET_KEY`, e mostra no navegador só o
+final da chave. A chave é aberta apenas no servidor, para chamar o modelo nas conversas da própria
+pessoa, e ela pode apagá-la quando quiser. Sem `AIGILE_SECRET_KEY` o hub não aceita chaves
+pessoais. Quando o chat não tem nenhum modelo, a página mostra os dois caminhos: ligar o assistente
+da pessoa pelo MCP ou informar a chave.
 
 ## Configuração do servidor
 
@@ -326,6 +338,8 @@ partida.
 | `AIGILE_BIND`, `AIGILE_PORT` | Onde o contêiner atende: `127.0.0.1` (só esta máquina) ou `0.0.0.0`, e a porta (padrão 3000) |
 | `AIGILE_DOMAIN`, `COMPOSE_PROFILES=https` | Domínio e perfil que ligam o Caddy com HTTPS |
 | `AIGILE_SIGNUP` | `invite` (padrão): conta só por convite. `open`: qualquer pessoa cria conta, sem projeto |
+| `AIGILE_PROJECT_CREATION` | `admin` (padrão): só quem administra o hub cria projetos. `anyone`: cada conta cria os próprios e os gerencia |
+| `AIGILE_PROJECTS_PER_ACCOUNT` | Com `anyone`, quantos projetos cada conta cria (padrão 5) |
 | `AIGILE_ALLOWED_DOMAINS` | Domínios de e-mail cujas contas Google entram sem convite, separados por vírgula |
 | `AIGILE_HUB_NAME` | O nome na página de entrada (padrão Hub Aigile) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Entrar com Google |
@@ -342,6 +356,7 @@ partida.
 | `AIGILE_DEMO_LOGIN=1` | Login escolhendo um nome, de qualquer lugar. Só para um hub público de demonstração, com dados de exemplo que podem ser apagados; não liga o Claude Code da máquina |
 | `AIGILE_NOW` | Fixa o início do relógio do hub (demonstração e testes) |
 | `ANTHROPIC_API_KEY`, `AIGILE_AGENT_*` | Provedores do Assistente de IA (veja Chat com IA dentro do hub) |
+| `AIGILE_SECRET_KEY` | Chave mestra (32 caracteres ou mais) que cifra a chave da Anthropic que cada pessoa pode guardar. Sem ela, o hub não aceita chaves pessoais |
 | `FIGMA_ACCESS_TOKEN` | Opcional: nome e miniatura dos frames do Figma anexados como spec de interface |
 
 Para migrar um hub do kit, aponte `AIGILE_SEED` para a pasta de dados dele (`kit/hub/data`) na

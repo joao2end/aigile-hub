@@ -255,5 +255,5 @@ function redact(value: unknown): unknown {
   if (typeof value === 'string' && value.length > AUDIT_TEXT_LIMIT) return `${value.slice(0, AUDIT_TEXT_LIMIT)}… [${value.length} caracteres; cortado na auditoria]`;
   if (!value || typeof value !== 'object') return value;
   if (Array.isArray(value)) return value.map(redact);
-  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, /token|secret|password/i.test(k) ? '[omitido]' : redact(v)]));
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, /token|secret|password|api_?key/i.test(k) ? '[omitido]' : redact(v)]));
 }

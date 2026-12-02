@@ -3,7 +3,8 @@ const { me } = useMe();
 const route = useRoute();
 const router = useRouter();
 const { entries, conversationId, conversationProvider, busy, send, decide, stop, reset, load } = useAgentChat();
-const { data: providers } = await useFetch<AgentProvider[]>('/api/agent/providers', { default: () => [] });
+const { data: providers, refresh: refreshProviders } = await useFetch<AgentProvider[]>('/api/agent/providers', { default: () => [] });
+const showSetup = ref(false);
 const { data: conversations, refresh: refreshList, status: listStatus } = await useFetch<ConversationSummary[]>('/api/agent/conversations', { default: () => [] });
 const showList = ref(false);
 const loadError = ref<string | null>(null);
@@ -18,6 +19,13 @@ watchEffect(() => {
 });
 const provider = computed(() => providers.value.find((p) => p.id === chosen.value));
 const providerItems = computed(() => providers.value.map((p) => ({ label: p.label, value: p.id, disabled: Boolean(p.unavailable) })));
+/** After the person saves or deletes their own key: pick the provider that works now. */
+async function onKeysChanged() {
+  await refreshProviders();
+  const own = providers.value.find((p) => p.id === 'anthropic-own' && !p.unavailable);
+  chosen.value = (own ?? providers.value.find((p) => !p.unavailable) ?? providers.value[0])?.id;
+  if (own) showSetup.value = false;
+}
 // A conversation stays on the provider it started with; switching starts a new one.
 watch(chosen, (id, old) => { if (old && id !== old && conversationProvider.value && conversationProvider.value !== id) reset(); });
 
@@ -121,15 +129,17 @@ const waitingCount = computed(() => entries.value.flatMap((e) => e.parts).filter
       <div ref="scroller" class="mx-auto flex min-h-full w-full max-w-3xl flex-col">
         <UAlert v-if="loadError" class="mt-2" color="error" variant="subtle" icon="i-lucide-circle-alert" :description="loadError" />
         <!-- Empty: what this is and how it behaves -->
-        <div v-if="!entries.length" class="my-auto py-8">
+        <div v-if="!entries.length" class="my-auto min-w-0 py-8">
           <span class="inline-flex size-10 items-center justify-center rounded-[11px] bg-primary/10 text-primary"><UIcon name="i-lucide-messages-square" class="size-5" /></span>
           <h2 class="mt-4 text-xl font-semibold tracking-tight text-highlighted">Converse com o hub</h2>
           <p class="mt-1.5 max-w-xl text-sm text-muted">
             O assistente consulta e registra no hub usando as mesmas ferramentas do time, com o seu acesso. Consultas rodam na hora; antes de gravar qualquer coisa ele pede a sua permissão.
           </p>
 
-          <UAlert v-if="provider?.unavailable" class="mt-5" color="warning" variant="subtle" icon="i-lucide-plug-zap"
-            :title="`${provider.label} não está configurado`" :description="provider.unavailable" />
+          <template v-if="!provider || provider.unavailable">
+            <p class="mt-5 text-sm text-default">Este chat ainda não tem um modelo para responder. Escolha um dos dois caminhos:</p>
+            <AssistantSetup class="mt-4" @changed="onKeysChanged" />
+          </template>
 
           <div v-else class="mt-6 grid gap-2 sm:grid-cols-2">
             <button v-for="s in suggestions" :key="s" type="button"
@@ -141,7 +151,9 @@ const waitingCount = computed(() => entries.value.flatMap((e) => e.parts).filter
 
           <p v-if="provider && !provider.unavailable" class="mt-6 text-xs text-dimmed">
             {{ provider.label }} · modelo {{ provider.model }}. A conversa fica salva, mesmo se você fechar a página, e cada ação aparece no Histórico, canal “Chat do hub”.
+            <UButton variant="link" size="xs" class="p-0 align-baseline" :label="showSetup ? 'Fechar' : 'Sua chave e o uso pelo MCP'" @click="showSetup = !showSetup" />
           </p>
+          <AssistantSetup v-if="showSetup && provider && !provider.unavailable" class="mt-4" @changed="onKeysChanged" />
         </div>
 
         <!-- Transcript -->
