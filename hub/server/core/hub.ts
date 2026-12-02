@@ -233,6 +233,33 @@ export class Hub {
     return { ok: !reply?.error && !reply?.result?.isError, text };
   }
 
+  /**
+   * A write that is not one of the kit's tools (attaching an uploaded file), with the same
+   * guarantees as a tool call: one locked transaction, nothing written when `fn` throws, the change
+   * published to whoever has the project open, and a line in the audit either way.
+   */
+  async record(caller: Caller, via: Via, action: string, args: Record<string, unknown>, fn: (store: MemoryStore) => string) {
+    const started = Date.now();
+    let text = '';
+    let ok = false;
+    let changed: string[] = [];
+    try {
+      await this.db.transaction(async (tx) => {
+        await tx.execute(sql`select pg_advisory_xact_lock(${LOCK}::int, ${this.project.id}::int)`);
+        const store = new MemoryStore(await this.loadState(tx as unknown as Db), this.now).as(caller.name);
+        text = fn(store);
+        await this.persist(tx as unknown as Db, store, caller.name, via);
+        changed = [...store.changes.intents];
+      });
+      ok = true;
+    } catch (err) {
+      text = (err as Error).message;
+    }
+    if (ok) publish({ type: 'changed', project: this.project.id, at: this.now().toISOString(), by: caller.name, via, action, summary: text.split('\n')[0]!.slice(0, 200), intents: changed });
+    await this.audit({ caller, via, action, args, ok, result: text, durationMs: Date.now() - started });
+    return { ok, text };
+  }
+
   async audit(entry: AuditEntry) {
     await writeAudit(this.db, { ...entry, projectId: this.project.id }, this.now());
   }

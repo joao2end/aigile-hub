@@ -2,7 +2,8 @@
 interface Version { intentId: string; version: number; data: Intent; savedBy: string | null; via: string; at: string }
 interface Link { id: number; repo: string; kind: string; ref: string; sha: string | null; title: string | null; url: string | null; state: string | null; author: string | null; at: string }
 interface Design { id: string; at: string; by: string; intent: string; label: string; url: string; kind: string; file_key: string; node_id: string; embed: string }
-interface Detail { intent: Intent; versions: Version[]; links: Link[]; events: HubEvent[]; designs: Design[]; queuePosition: number }
+interface Attached { id: string; name: string; mime?: string; size?: number; by: string; at: string }
+interface Detail { intent: Intent; versions: Version[]; links: Link[]; events: HubEvent[]; designs: Design[]; files: Attached[]; queuePosition: number }
 
 const route = useRoute();
 const id = computed(() => String(route.params.id).toUpperCase());
@@ -158,6 +159,7 @@ const linkColor = (s: string | null) => (s === 'success' || s === 'merged' ? 'su
                   <TextBlock :text="s.text" />
                 </UCard>
                 <DesignRefs :intent-id="intent.id" :designs="data.designs" :touches-ui="touchesUi" :editable="!['accepted', 'dropped'].includes(intent.status)" @changed="refreshAll" />
+                <FileAttachments kind="intent" :target-id="intent.id" :files="data.files" :editable="!['accepted', 'dropped'].includes(intent.status)" title="Arquivos" hint="Prints do problema, documentos do cliente, planilhas, gravações. Quem pediu vê os arquivos da intenção no canal dele." @changed="refreshAll" />
               </div>
             </template>
 

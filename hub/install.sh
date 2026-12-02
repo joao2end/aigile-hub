@@ -34,6 +34,8 @@ if [ ! -f .env ]; then
   fi
   echo "Criado hub/.env."
 fi
+# Password of MinIO (attachments), for a new hub and for one installed before MinIO was part of it.
+[ -n "$(get_env MINIO_ROOT_PASSWORD)" ] || set_env MINIO_ROOT_PASSWORD "$(random)"
 
 case "${1:-}" in
   "")

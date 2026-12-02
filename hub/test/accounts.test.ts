@@ -161,7 +161,7 @@ test('projects never see each other, and a token works only in its project, whil
   assert.match(created.text, /I-001/, 'each project numbers its own intents');
   assert.match((await hub2.call(ALINE, 'test', 'get_intent', { id: 'I-001' })).text, /Do segundo/);
   assert.doesNotMatch((await hub2.call(ALINE, 'test', 'search', { query: 'primeiro' })).text, /Do primeiro/);
-  assert.equal((await hub2.toolsFor({ name: 'Marta', role: 'team' })).length, 36);
+  assert.equal((await hub2.toolsFor({ name: 'Marta', role: 'team' })).length, 38);
   assert.equal((await hub.call(MARTA, 'test', 'reorder_queue', { ids: ['I-001'] })).ok, false, 'still a client in the first project');
   const audit = await db.select().from(t.audit);
   assert.deepEqual([...new Set(audit.map((a) => a.projectId))].sort(), [project.id, second.id]);

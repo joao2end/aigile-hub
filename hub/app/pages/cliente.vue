@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import type { FileRef } from '~/components/FileAttachments.vue';
+
 interface ClientView {
   name: string;
   today: string;
-  intents: { id: string; title: string; status: string; approved: boolean; created?: string; accepted?: string; draft?: 'confirm' | 'confirmed' | 'preparing'; confirmedBefore?: boolean; sections: Record<string, string> }[];
+  intents: { id: string; title: string; status: string; approved: boolean; files: FileRef[]; takesFiles: boolean; created?: string; accepted?: string; draft?: 'confirm' | 'confirmed' | 'preparing'; confirmedBefore?: boolean; sections: Record<string, string> }[];
   questions: { id: string; question: string; options?: string[]; intent?: string; at: string }[];
   history: HubEvent[];
 }
@@ -12,6 +14,7 @@ const { call, busy } = useCall();
 const toAccept = computed(() => (data.value?.intents ?? []).filter((i) => i.status === 'verifying' && i.approved));
 const toConfirm = computed(() => (data.value?.intents ?? []).filter((i) => i.draft === 'confirm'));
 const inProgress = computed(() => (data.value?.intents ?? []).filter((i) => (i.status === 'draft' && i.draft !== 'confirm') || ['ready', 'building'].includes(i.status) || (i.status === 'verifying' && !i.approved)));
+const openFiles = ref<string>();
 const DRAFT_STATUS: Record<string, string> = { confirmed: 'Confirmado, esperando a fila', preparing: 'O time está escrevendo os exemplos' };
 const done = computed(() => (data.value?.intents ?? []).filter((i) => i.status === 'accepted'));
 
@@ -96,10 +99,14 @@ async function newRequest() {
         <section class="space-y-3">
           <h2 class="font-semibold text-highlighted">Seus pedidos</h2>
           <div class="divide-y divide-default rounded-lg border border-default">
-            <div v-for="i in [...inProgress, ...done]" :key="i.id" class="flex items-center gap-3 p-3">
-              <UIcon :name="STATUS[i.status]?.icon ?? 'i-lucide-dot'" class="size-4 text-primary" />
-              <p class="min-w-0 flex-1 truncate text-sm">{{ i.title }} <span class="font-mono text-xs text-dimmed">{{ i.id }}</span></p>
-              <UBadge :label="(i.draft && DRAFT_STATUS[i.draft]) || CLIENT_STATUS[i.status] || i.status" :color="STATUS[i.status]?.color" variant="subtle" size="sm" />
+            <div v-for="i in [...inProgress, ...done]" :key="i.id" class="p-3">
+              <div class="flex items-center gap-3">
+                <UIcon :name="STATUS[i.status]?.icon ?? 'i-lucide-dot'" class="size-4 text-primary" />
+                <p class="min-w-0 flex-1 truncate text-sm">{{ i.title }} <span class="font-mono text-xs text-dimmed">{{ i.id }}</span></p>
+                <UButton v-if="i.files.length || i.takesFiles" size="xs" color="neutral" variant="ghost" icon="i-lucide-paperclip" :label="i.files.length ? String(i.files.length) : 'Anexar'" :aria-expanded="openFiles === i.id" :aria-label="`Arquivos de ${i.title}`" @click="openFiles = openFiles === i.id ? undefined : i.id" />
+                <UBadge :label="(i.draft && DRAFT_STATUS[i.draft]) || CLIENT_STATUS[i.status] || i.status" :color="STATUS[i.status]?.color" variant="subtle" size="sm" />
+              </div>
+              <FileAttachments v-if="openFiles === i.id" kind="intent" :target-id="i.id" :files="i.files" :editable="i.takesFiles" :removable="false" bare title="Arquivos do pedido" class="mt-3 pl-7" @changed="refresh" />
             </div>
             <p v-if="!inProgress.length && !done.length" class="p-4 text-center text-sm text-dimmed">Nada em andamento.</p>
           </div>

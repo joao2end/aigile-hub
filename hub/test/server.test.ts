@@ -64,7 +64,7 @@ test('sign-in, AI token and MCP: the whole hub per role, with the kit rules', { 
   const init = await rpc(token, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }).then((r) => r.json());
   assert.equal(init.result.serverInfo.name, 'aigile');
   const list = await rpc(token, { jsonrpc: '2.0', id: 2, method: 'tools/list' }).then((r) => r.json());
-  assert.equal(list.result.tools.length, 36);
+  assert.equal(list.result.tools.length, 38);
   const prompts = await rpc(token, { jsonrpc: '2.0', id: 3, method: 'prompts/list' }).then((r) => r.json());
   assert.ok(prompts.result.prompts.some((p: any) => p.name === 'aigile-checkin'));
 
