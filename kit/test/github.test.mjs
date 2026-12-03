@@ -80,6 +80,10 @@ test('repo: the hub reads GitHub for context and links the code to the intent', 
   const evidence = store.intent('I-001').sections['Evidência'];
   assert.match(evidence, /^test\/cancel\.test\.ts: 2 testes, 2 passaram\.\n\n### Do repositório \(lido em 2026-11-25\)\n- acme\/loja#12 · aberto · checagens: 1 de 3 passaram/);
   assert.equal(evidence.split('### Do repositório').length, 2);
+  // Rewriting the evidence (back to building and again to verifying) keeps the block from the repository.
+  tools.set_status({ id: 'I-001', status: 'building', by: 'Bianca', reason: 'achado' });
+  tools.set_status({ id: 'I-001', status: 'verifying', by: 'Bianca', evidence: 'test/cancel.test.ts: 3 testes, 3 passaram.' });
+  assert.match(store.intent('I-001').sections['Evidência'], /^test\/cancel\.test\.ts: 3 testes, 3 passaram\.\n\n### Do repositório \(lido em 2026-11-25\)\n- acme\/loja#12/);
 
   const activity = await tools.repo_activity({});
   assert.match(activity, /#12 "Cancelar pedido" · I-001 · aberto/);
@@ -103,6 +107,14 @@ test('repo: the hub reads GitHub for context and links the code to the intent', 
     assert.ok(c.url.pathname.startsWith(`/repos/${REPO}`) || c.url.pathname === '/search/code');
   }
   assert.equal(calls.find((c) => c.url.pathname === '/search/code').url.searchParams.get('q'), `cancel repo:${REPO}`);
+});
+
+test('repo: a 401 from GitHub says whether a token is missing or was refused', async () => {
+  const unauthorized = async () => new Response('{}', { status: 401 });
+  const without = createGitHub({ fetch: unauthorized });
+  await assert.rejects(() => without.searchCode(REPO, 'x'), /busca de código do GitHub exige um token, mesmo em repositório público/);
+  await assert.rejects(() => without.repo(REPO), /pediu um token para ler este repositório/);
+  await assert.rejects(() => createGitHub({ token: 'velho', fetch: unauthorized }).repo(REPO), /recusou o token: ele expirou ou foi revogado/);
 });
 
 test('repo: with no repository connected the tools say so', async () => {

@@ -3,12 +3,12 @@
 // the branch name, the pull request title or the commit message. Nothing here writes to GitHub.
 import { schema, str } from './rpc.mjs';
 import { buildLedger, commitFromMessage } from '../tools/ai-ledger.mjs';
+import { REPO_EVIDENCE_MARK as EVIDENCE_MARK } from './tools-work.mjs';
 
 const bullets = (xs) => xs.map((x) => `- ${x}`).join('\n');
 const firstLine = (s = '') => s.split('\n')[0];
 const day = (iso = '') => iso.slice(0, 10);
 const MAX_FILE_CHARS = 20000;
-const EVIDENCE_MARK = '### Do repositório';
 
 /** "I-007" also matches "i-007", "I_007" and "i007", but not "I-0071". */
 export const mentions = (id) => {
@@ -44,7 +44,7 @@ const prState = (pr) => (pr.merged_at ? `integrado em ${day(pr.merged_at)}` : pr
 export function repoTools(store, { config, github } = {}) {
   const repositories = config?.repositories ?? [];
   const need = () => {
-    if (!repositories.length) throw new Error('Nenhum repositório conectado. Cadastre em repositories de hub.config.json.');
+    if (!repositories.length) throw new Error('Nenhum repositório conectado a este projeto. Quem administra o projeto cadastra os repositórios na página Projeto e pessoas do hub (num hub sem banco, em repositories de hub.config.json).');
     if (!github) throw new Error('O hub está sem acesso ao GitHub.');
   };
   const pick = (id) => {

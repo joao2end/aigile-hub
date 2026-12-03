@@ -1,10 +1,13 @@
 // Read-only GitHub client. The product repositories live on GitHub, outside the hub; the hub
 // reads them for context (code, commits, pull requests, checks) and never writes to them.
-// Uses the REST API with a token from the environment (GITHUB_TOKEN): a fine-grained token or a
+// Uses the REST API with the project's token (or the server's GITHUB_TOKEN): a fine-grained token or a
 // GitHub App installation token with read access to contents, pull requests, checks and metadata.
 
-const explain = (status, path) => {
-  if (status === 401) return 'o GitHub recusou o token (confira GITHUB_TOKEN no hub).';
+const explain = (status, path, hasToken) => {
+  if (status === 401 && !hasToken) return path === '/search/code'
+    ? 'a busca de código do GitHub exige um token, mesmo em repositório público. Quem administra o projeto informa um token do GitHub nas integrações do projeto.'
+    : 'o GitHub pediu um token para ler este repositório. Quem administra o projeto informa um token do GitHub nas integrações do projeto.';
+  if (status === 401) return 'o GitHub recusou o token: ele expirou ou foi revogado. Quem administra o projeto informa um novo nas integrações do projeto.';
   if (status === 403 || status === 429) return `o GitHub negou o acesso a ${path}: falta permissão no token ou o limite de requisições acabou.`;
   if (status === 404) return `o GitHub não encontrou ${path} (ou o token não tem acesso a esse repositório).`;
   return `o GitHub respondeu ${status} em ${path}.`;
@@ -28,7 +31,7 @@ export function createGitHub({ token, fetch: doFetch = globalThis.fetch, api = '
     } catch (err) {
       throw new Error(`não foi possível falar com o GitHub (${err.message}).`);
     }
-    if (!res.ok) throw new Error(explain(res.status, path));
+    if (!res.ok) throw new Error(explain(res.status, path, Boolean(token)));
     return res.json();
   }
 
