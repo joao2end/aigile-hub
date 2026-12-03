@@ -10,6 +10,14 @@ const numbered = (xs) => xs.map((x, i) => `${i + 1}. ${x}`).join('\n');
 const bullets = (xs) => xs.map((x) => `- ${x}`).join('\n');
 const label = (i) => `${i.id} ${i.title}`;
 
+/** Heading of the evidence block that collect_evidence reads from the repository. */
+export const REPO_EVIDENCE_MARK = '### Do repositório';
+/** New written evidence replaces the old written part and keeps the block read from the repository. */
+export const withWrittenEvidence = (current = '', written) => {
+  const at = current.indexOf(REPO_EVIDENCE_MARK);
+  return [written.trim(), at < 0 ? '' : current.slice(at).trim()].filter(Boolean).join('\n\n');
+};
+
 /** Intents in verifying with no human approval that this person may verify (not the owner). */
 export const waitingVerification = (store, person) =>
   store.intents().filter((i) => i.status === 'verifying' && !i.approved_by && !samePerson(i.owner, person));
@@ -36,7 +44,7 @@ export function transition(store, { id, status, by, reason, override_reason: ove
     intent.owner = by;
     intent.started ||= store.today();
   } else if (status === 'verifying' && from === 'building') {
-    if (evidence) intent.sections['Evidência'] = evidence;
+    if (evidence) intent.sections['Evidência'] = withWrittenEvidence(intent.sections['Evidência'], evidence);
     if (demo) intent.sections['Como ver'] = demo;
     if (!intent.sections['Evidência']?.trim()) refuse('falta a evidência (qual teste cobre cada exemplo de aceite e o resultado).');
   } else if (status === 'building' && from === 'verifying') {
@@ -207,7 +215,7 @@ export function workTools(store) {
         if (problem) intent.sections.Problema = problem;
         if (examples) intent.sections['Exemplos de aceite'] = numbered(examples);
         if (out_of_scope) intent.sections['Fora do escopo'] = bullets(out_of_scope);
-        if (evidence) intent.sections['Evidência'] = evidence;
+        if (evidence) intent.sections['Evidência'] = withWrittenEvidence(intent.sections['Evidência'], evidence);
         store.saveIntent(intent);
         return `${intent.id} atualizada (${intent.file}).`;
       },
